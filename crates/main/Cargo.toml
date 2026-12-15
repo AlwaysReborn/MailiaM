@@ -1,12 +1,11 @@
 [package]
 name = "mailiam"
 description = "MailiaM: FOSS mail & collaboration server with native DeltaChat support, forked from Stalwart"
-authors = [ "Stalwart Labs LLC <hello@stalw.art>"]
+authors = ["AlwaysReborn", "Stalwart Labs LLC <hello@stalw.art>"]
 repository = "https://github.com/AlwaysReborn/MailiaM"
-homepage = "https://github.com/AlwaysReborn/MailiaM"
 keywords = ["imap", "jmap", "smtp", "email", "mail", "webdav", "server"]
 categories = ["email"]
-license = "AGPL-3.0-only OR LicenseRef-SEL"
+license = "AGPL-3.0-only"
 version = "0.16.25"
 edition = "2024"
 

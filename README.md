@@ -89,7 +89,7 @@ The core server inherits Stalwart's feature set:
   Kubernetes, Docker Swarm and Mesos support.
 - **Auth** — OIDC, OAuth 2.0, LDAP / OIDC / SQL / built-in backends, 2FA-TOTP,
   app passwords, roles and permissions.
-- **Observability** — OpenTelemetry, Prometheus, webhooks, alerts, live tracing.
+- **Observability** — OpenTelemetry and Prometheus metrics.
 - **Web-based admin** — dashboard, account/domain/group management, SMTP queue,
   report viewer, log viewer, self-service portal.
 - **DeltaChat** — native onboarding API, Altcha bot protection, WebXDC catalog

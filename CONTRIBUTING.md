@@ -16,7 +16,7 @@ Please read this document in full before opening an issue or pull request.
   - `cargo check --workspace --all-targets`
   - `cargo fmt --all --check`
 - Run targeted tests for the crate you touch (e.g. `cargo test -p tests <filter>`).
-  Note: running the full workspace test suite on this host requires the Docker
+  Note: running the full workspace test suite requires native C build tools or the Docker
   toolchain (native C deps are only installed inside the build container).
 
 ## Reporting Bugs

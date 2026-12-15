@@ -6,7 +6,7 @@ MailiaM provides security updates for the following release lines:
 
 | Version | Supported          | End of Support |
 | ------- | ------------------ | -------------- |
-| 0.16.25-rl1.x | :white_check_mark: | TBD            |
+| Latest release | :white_check_mark: | TBD            |
 
 Users are strongly encouraged to upgrade to the latest release for the best
 security posture.
