@@ -9,7 +9,7 @@ info:
     live (Server-Sent Events) telemetry streams.
   version: "1.0"
   license:
-    name: AGPL-3.0-only OR LicenseRef-SEL
+    name: AGPL-3.0-only
 servers:
   - url: https://{host}
     description: Stalwart server
@@ -213,52 +213,6 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
-  /api/token/tracing:
-    get:
-      operationId: issueTracingToken
-      summary: Issue a short-lived token for live tracing (Enterprise)
-      description: |
-        Returns a plain-text bearer token, valid for 60 seconds, that authorises
-        connecting to `/api/live/tracing` as a query parameter. Requires the
-        `LiveTracing` permission. Available only in the Enterprise edition.
-      tags: [Live Telemetry]
-      responses:
-        '200':
-          description: Short-lived tracing token
-          content:
-            text/plain:
-              schema:
-                type: string
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          description: Enterprise feature not available in this edition
-
-  /api/token/metrics:
-    get:
-      operationId: issueMetricsToken
-      summary: Issue a short-lived token for live metrics (Enterprise)
-      description: |
-        Returns a plain-text bearer token, valid for 60 seconds, that authorises
-        connecting to `/api/live/metrics` as a query parameter. Requires the
-        `LiveMetrics` permission. Available only in the Enterprise edition.
-      tags: [Live Telemetry]
-      responses:
-        '200':
-          description: Short-lived metrics token
-          content:
-            text/plain:
-              schema:
-                type: string
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          description: Enterprise feature not available in this edition
-
   /api/live/delivery/{target}:
     get:
       operationId: liveDelivery
@@ -308,59 +262,6 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
-  /api/live/tracing:
-    get:
-      operationId: liveTracing
-      summary: Stream live tracing events (Enterprise)
-      description: |
-        Opens a `text/event-stream` connection streaming server trace events in
-        real time. Requires `LiveTracing` permission; may be authenticated via
-        the `?token=` query parameter from `/api/token/tracing`. Enterprise only.
-      tags: [Live Telemetry]
-      security:
-        - bearerAuth: []
-        - basicAuth: []
-        - liveToken: []
-      responses:
-        '200':
-          description: Server-Sent Events stream of tracing events
-          content:
-            text/event-stream:
-              schema:
-                type: string
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          description: Enterprise feature not available in this edition
-
-  /api/live/metrics:
-    get:
-      operationId: liveMetrics
-      summary: Stream live metrics events (Enterprise)
-      description: |
-        Opens a `text/event-stream` connection streaming server metrics in real
-        time. Requires `LiveMetrics` permission; may be authenticated via the
-        `?token=` query parameter from `/api/token/metrics`. Enterprise only.
-      tags: [Live Telemetry]
-      security:
-        - bearerAuth: []
-        - basicAuth: []
-        - liveToken: []
-      responses:
-        '200':
-          description: Server-Sent Events stream of metric events
-          content:
-            text/event-stream:
-              schema:
-                type: string
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          description: Enterprise feature not available in this edition
 
 components:
   securitySchemes:

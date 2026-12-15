@@ -28,7 +28,7 @@ use registry::{
         enums::{DkimRotationStage, Locale, StorageQuota, TenantStorageQuota},
         prelude::{ObjectType, Property},
         structs::{
-            Account, DkimSignature, Domain, EncryptionAtRest, MailingList, MaskedEmail,
+            Account, DkimSignature, Domain, EncryptionAtRest, MailingList,
             Permissions, PublicKey, Role, SubAddressing, Tenant,
         },
     },
@@ -38,7 +38,7 @@ use std::{borrow::Cow, sync::Arc};
 use store::{
     U64_LEN,
     registry::{RegistryQuery, bootstrap::Bootstrap},
-    write::{key::KeySerializer, now},
+    write::key::KeySerializer,
 };
 use trc::{AddContext, StoreEvent};
 use types::id::Id;
@@ -159,13 +159,6 @@ impl Server {
                     flags |= DOMAIN_FLAG_RELAY;
                 }
 
-                // SPDX-SnippetBegin
-                // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                // SPDX-License-Identifier: LicenseRef-SEL
-                if domain.allow_scim_provisioning {
-                    flags |= crate::auth::DOMAIN_FLAG_SCIM_PROVISIONING;
-                }
-                // SPDX-SnippetEnd
 
                 let sub_addressing_custom = match domain.sub_addressing {
                     SubAddressing::Enabled => {
@@ -620,28 +613,6 @@ impl Server {
                             local_part = Cow::Borrowed(new_local_part);
                         }
                     }
-                    // SPDX-SnippetBegin
-                    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                    // SPDX-License-Identifier: LicenseRef-SEL
-
-                    #[cfg(feature = "enterprise")]
-                    if self.is_enterprise_edition()
-                        && let Cow::Borrowed(addr) = &local_part
-                        && let Some(masked_id) =
-                            crate::enterprise::masked::MaskedAddress::parse(addr)
-                        && let Some(masked_entry) = self
-                            .registry()
-                            .object::<MaskedEmail>(Id::new(masked_id))
-                            .await
-                            .caused_by(trc::location!())?
-                        && masked_entry.enabled
-                        && masked_entry
-                            .expires_at
-                            .is_none_or(|at| at.timestamp() > now() as i64)
-                    {
-                        return Ok(Some(masked_entry.account_id.document_id()));
-                    }
-                    // SPDX-SnippetEnd
                 }
 
                 let mut result = self

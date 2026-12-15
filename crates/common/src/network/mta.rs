@@ -24,7 +24,7 @@ use crate::{
 use ahash::AHashSet;
 use directory::Recipient;
 use mail_auth::IpLookupStrategy;
-use registry::schema::{enums::ExpressionVariable, structs::MaskedEmail};
+use registry::schema::enums::ExpressionVariable;
 use sieve::Sieve;
 use std::{
     borrow::Cow,
@@ -33,10 +33,9 @@ use std::{
 };
 use store::{
     Deserialize, IterateParams, ValueKey,
-    write::{AlignedBytes, Archive, QueueClass, ValueClass, now},
+    write::{AlignedBytes, Archive, QueueClass, ValueClass},
 };
 use trc::{AddContext, SpamEvent};
-use types::id::Id;
 use utils::DomainPart;
 
 impl Server {
@@ -75,40 +74,6 @@ impl Server {
             }
         }
 
-        // SPDX-SnippetBegin
-        // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-        // SPDX-License-Identifier: LicenseRef-SEL
-
-        #[cfg(feature = "enterprise")]
-        if self.is_enterprise_edition()
-            && let Cow::Borrowed(addr) = &local_part
-            && let Some(masked_id) = crate::enterprise::masked::MaskedAddress::parse(addr)
-            && let Some(masked_entry) = self
-                .registry()
-                .object::<MaskedEmail>(Id::new(masked_id))
-                .await
-                .caused_by(trc::location!())?
-        {
-            // Masked email resolution
-            return if masked_entry.enabled
-                && masked_entry
-                    .expires_at
-                    .is_none_or(|at| at.timestamp() > now() as i64)
-                && let Some(account) = self
-                    .try_account(masked_entry.account_id.document_id())
-                    .await
-                    .caused_by(trc::location!())?
-                && account
-                    .addresses
-                    .iter()
-                    .any(|addr| addr.domain_id == domain.id)
-            {
-                Ok(RcptResolution::Rewrite(account.name().to_string()))
-            } else {
-                Ok(RcptResolution::UnknownRecipient)
-            };
-        }
-        // SPDX-SnippetEnd
 
         // Obtain external directory, if configured
         let directory = self

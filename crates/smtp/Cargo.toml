@@ -1,9 +1,9 @@
 [package]
 name = "smtp"
-description = "Stalwart SMTP Server"
+description = "MailiaM SMTP Server"
 authors = [ "Stalwart Labs LLC <hello@stalw.art>"]
-repository = "https://github.com/stalwartlabs/smtp-server"
-homepage = "https://stalw.art/smtp"
+repository = "https://github.com/AlwaysReborn/MailiaM"
+homepage = "https://github.com/AlwaysReborn/MailiaM"
 keywords = ["smtp", "email", "mail", "server"]
 categories = ["email"]
 license = "AGPL-3.0-only OR LicenseRef-SEL"
@@ -46,7 +46,6 @@ base64 = "0.23"
 
 [features]
 test_mode = ["mail-auth/test"]
-enterprise = []
 
 #[[bench]]
 #name = "hash"

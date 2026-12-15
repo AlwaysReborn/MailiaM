@@ -45,7 +45,7 @@ impl Server {
         &self,
         permissions: &structs::Permissions,
         role_ids: &[Id],
-        tenant_id: Option<u32>,
+        _tenant_id: Option<u32>,
     ) -> trc::Result<PermissionsGroup> {
         // Calculate effective permissions
         let (mut permissions, roles) = match permissions {
@@ -64,42 +64,6 @@ impl Server {
                 .caused_by(trc::location!())?
         }
 
-        // SPDX-SnippetBegin
-        // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-        // SPDX-License-Identifier: LicenseRef-SEL
-
-        #[cfg(feature = "enterprise")]
-        {
-            if let Some(tenant_id) = tenant_id {
-                if self.is_enterprise_edition() {
-                    // Limit tenant permissions
-                    let tenant = self.tenant(tenant_id).await.caused_by(trc::location!())?;
-                    let (mut tenant_permissions, tenant_roles) =
-                        if let Some(permissions) = &tenant.permissions {
-                            if permissions.merge {
-                                ((**permissions).clone(), tenant.id_roles.as_slice())
-                            } else {
-                                ((**permissions).clone(), &[][..])
-                            }
-                        } else {
-                            (PermissionsGroup::default(), tenant.id_roles.as_slice())
-                        };
-                    if !tenant_roles.is_empty() {
-                        tenant_permissions = self
-                            .add_role_permissions(tenant_permissions, tenant_roles.iter().copied())
-                            .await
-                            .caused_by(trc::location!())?
-                    }
-
-                    permissions.restrict(&tenant_permissions);
-                } else {
-                    // Enterprise edition downgrade, remove any tenant administrator permissions
-                    permissions.restrict(&PermissionsGroup::user());
-                }
-            }
-        }
-
-        // SPDX-SnippetEnd
 
         Ok(permissions)
     }

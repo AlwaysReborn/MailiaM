@@ -17,7 +17,6 @@ use registry::{
     },
     types::id::ObjectId,
 };
-use store::{registry::RegistryQuery, roaring::RoaringBitmap};
 use types::id::Id;
 
 #[derive(Debug, Default)]
@@ -288,26 +287,6 @@ impl Server {
                                     linked_object.id().document_id(),
                                 ));
                             }
-                            // SPDX-SnippetBegin
-                            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                            // SPDX-License-Identifier: LicenseRef-SEL
-                            #[cfg(feature = "enterprise")]
-                            ObjectType::Tenant => {
-                                // Invalidate all accounts of the tenant
-                                let tenant_id = linked_object.id().document_id();
-                                changes.insert(CacheInvalidation::Tenant(tenant_id));
-                                for account_id in self
-                                    .registry()
-                                    .query::<RoaringBitmap>(
-                                        RegistryQuery::new(ObjectType::Account)
-                                            .with_tenant(tenant_id.into()),
-                                    )
-                                    .await?
-                                {
-                                    changes.insert(CacheInvalidation::AccessToken(account_id));
-                                }
-                            }
-                            // SPDX-SnippetEnd
                             ObjectType::Role => {
                                 role_ids.push(linked_object.id().document_id());
                             }

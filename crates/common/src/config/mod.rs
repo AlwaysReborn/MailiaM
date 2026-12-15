@@ -38,53 +38,9 @@ pub mod storage;
 pub mod telemetry;
 
 impl Core {
-    pub async fn parse(bp: &mut Bootstrap, mut storage: Storage) -> Self {
-        // SPDX-SnippetBegin
-        // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-        // SPDX-License-Identifier: LicenseRef-SEL
-        #[cfg(feature = "enterprise")]
-        let enterprise = {
-            let enterprise = crate::enterprise::Enterprise::parse(bp).await;
-            if enterprise.is_none() && !bp.registry.is_recovery_mode() {
-                use registry::schema::prelude::ObjectType;
-                use store::Store;
-
-                if storage.data.is_enterprise() {
-                    bp.build_error(
-                        ObjectType::DataStore.singleton(),
-                        "Disabling enterprise-only data store.",
-                    );
-                    storage.data = storage.data.downgrade_store();
-                }
-                if storage.blob.is_enterprise() {
-                    bp.build_error(
-                        ObjectType::BlobStore.singleton(),
-                        "Disabling enterprise-only blob store.",
-                    );
-                    storage.blob = storage.blob.downgrade_store();
-                }
-                if storage.memory.is_enterprise() {
-                    bp.build_error(
-                        ObjectType::InMemoryStore.singleton(),
-                        "Disabling enterprise-only in-memory store.",
-                    );
-                    storage.memory = storage.memory.downgrade_store();
-                }
-                storage.metrics = Store::None;
-                storage.tracing = Store::None;
-                storage.directories.clear();
-            }
-            enterprise
-        };
-        // SPDX-SnippetEnd
+    pub async fn parse(bp: &mut Bootstrap, storage: Storage) -> Self {
 
         Self {
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-            #[cfg(feature = "enterprise")]
-            enterprise,
-            // SPDX-SnippetEnd
             sieve: Scripting::parse(bp).await,
             network: Network::parse(bp).await,
             smtp: Box::pin(SmtpConfig::parse(bp)).await,
