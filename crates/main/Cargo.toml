@@ -1,9 +1,9 @@
 [package]
-name = "stalwart"
-description = "Stalwart Mail and Collaboration Server"
+name = "mailiam"
+description = "MailiaM: FOSS mail & collaboration server with native DeltaChat support, forked from Stalwart"
 authors = [ "Stalwart Labs LLC <hello@stalw.art>"]
-repository = "https://github.com/stalwartlabs/stalwart"
-homepage = "https://stalw.art"
+repository = "https://github.com/AlwaysReborn/MailiaM"
+homepage = "https://github.com/AlwaysReborn/MailiaM"
 keywords = ["imap", "jmap", "smtp", "email", "mail", "webdav", "server"]
 categories = ["email"]
 license = "AGPL-3.0-only OR LicenseRef-SEL"
@@ -11,7 +11,7 @@ version = "0.16.25"
 edition = "2024"
 
 [[bin]]
-name = "stalwart"
+name = "mailiam"
 path = "src/main.rs"
 
 [dependencies]
@@ -29,7 +29,6 @@ common = { path = "../common" }
 email = { path = "../email" }
 directory = { path = "../directory" }
 http = { path = "../http" }
-scim = { path = "../scim" }
 dav = { path = "../dav" }
 groupware = { path = "../groupware" }
 services = { path = "../services" }
@@ -45,9 +44,7 @@ rustls = { version = "0.23.43", default-features = false, features = ["std", "aw
 tikv-jemallocator = "0.7"
 
 [features]
-#default = ["sqlite", "postgres", "mysql", "rocks", "s3", "redis", "azure", "nats", "enterprise", "zenoh", "kafka"]
-#default = ["sqlite", "postgres", "mysql", "rocks", "s3", "redis", "azure", "nats", "enterprise"]
-default = ["rocks", "enterprise"]
+default = ["rocks"]
 sqlite = ["store/sqlite", "directory/sqlite"]
 foundationdb = ["store/foundation", "common/foundation"]
 postgres = ["store/postgres", "directory/postgres"]
@@ -59,21 +56,6 @@ azure = ["store/azure"]
 nats = ["coordinator/nats"]
 zenoh = ["coordinator/zenoh"]
 kafka = ["coordinator/kafka"]
-enterprise = [ "jmap/enterprise", 
-               "smtp/enterprise", 
-               "common/enterprise", 
-               "store/enterprise", 
-               "managesieve/enterprise", 
-               "directory/enterprise", 
-               "email/enterprise",
-               "spam-filter/enterprise",
-               "http/enterprise",
-               "scim/enterprise",
-               "dav/enterprise",
-               "groupware/enterprise",
-               "trc/enterprise",
-               "services/enterprise",
-               "migration/enterprise" ]
 dev_mode = [ "common/dev_mode", 
              "trc/dev_mode", 
              "dav/dev_mode",

@@ -2016,6 +2016,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "deltachat"
+version = "0.16.25"
+dependencies = [
+ "base64 0.23.1",
+ "common",
+ "directory",
+ "form_urlencoded",
+ "hex",
+ "hmac 0.13.0",
+ "http_proto",
+ "hyper",
+ "registry",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "store",
+ "tokio",
+ "trc",
+ "types",
+ "utils",
+]
+
+[[package]]
 name = "der"
 version = "0.7.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3304,6 +3327,7 @@ dependencies = [
  "chrono",
  "common",
  "dav",
+ "deltachat",
  "directory",
  "email",
  "flate2",
@@ -3323,7 +3347,6 @@ dependencies = [
  "percent-encoding",
  "registry",
  "rkyv",
- "scim",
  "serde",
  "serde_json",
  "services",
@@ -3664,21 +3687,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4c887fc7d4c297cf3f9436864af9e3dba7f8be9415a6c2a7f392f3b1636298c"
 
 [[package]]
-name = "icu_locale"
-version = "2.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "785f595c61ef57169a467eeed7b4b6936a66f6cacbb116a96ee86da983251bf4"
-dependencies = [
- "icu_collections",
- "icu_locale_core",
- "icu_locale_data",
- "icu_locale_fallback",
- "icu_provider",
- "tinystr",
- "zerovec",
-]
-
-[[package]]
 name = "icu_locale_core"
 version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3691,12 +3699,6 @@ dependencies = [
  "writeable",
  "zerovec",
 ]
-
-[[package]]
-name = "icu_locale_data"
-version = "2.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d37d91460e362a5cf58907cd7ce871411775ee6294e49a5cc8e6cec16dfa75ea"
 
 [[package]]
 name = "icu_locale_fallback"
@@ -4737,6 +4739,37 @@ dependencies = [
  "memchr",
  "rkyv",
  "serde",
+]
+
+[[package]]
+name = "mailiam"
+version = "0.16.25"
+dependencies = [
+ "common",
+ "coordinator",
+ "dav",
+ "directory",
+ "email",
+ "groupware",
+ "http 0.16.25",
+ "http_proto",
+ "imap",
+ "jmap",
+ "managesieve",
+ "migration",
+ "pop3",
+ "registry",
+ "rustls",
+ "services",
+ "smtp",
+ "smtp-proto",
+ "spam-filter",
+ "store",
+ "tikv-jemallocator",
+ "tokio",
+ "trc",
+ "types",
+ "utils",
 ]
 
 [[package]]
@@ -7328,37 +7361,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "scim"
-version = "0.16.25"
-dependencies = [
- "common",
- "directory",
- "http_proto",
- "hyper",
- "icu_locale",
- "jmap",
- "jmap_proto",
- "registry",
- "scim-proto",
- "serde",
- "serde_json",
- "store",
- "trc",
- "types",
- "utils",
- "xxhash-rust",
-]
-
-[[package]]
-name = "scim-proto"
-version = "0.16.25"
-dependencies = [
- "hashify",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8192,38 +8194,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
-name = "stalwart"
-version = "0.16.25"
-dependencies = [
- "common",
- "coordinator",
- "dav",
- "directory",
- "email",
- "groupware",
- "http 0.16.25",
- "http_proto",
- "imap",
- "jmap",
- "managesieve",
- "migration",
- "pop3",
- "registry",
- "rustls",
- "scim",
- "services",
- "smtp",
- "smtp-proto",
- "spam-filter",
- "store",
- "tikv-jemallocator",
- "tokio",
- "trc",
- "types",
- "utils",
-]
-
-[[package]]
 name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8538,8 +8508,6 @@ dependencies = [
  "rust-s3",
  "rustls",
  "rustls-pki-types",
- "scim",
- "scim-proto",
  "serde",
  "serde_json",
  "serial_test",

@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 #![warn(clippy::large_futures)]
@@ -61,19 +62,11 @@ async fn main() -> std::io::Result<()> {
     init.bootstrap.log_errors();
     init.bootstrap.log_warnings();
 
-    // SPDX-SnippetBegin
-    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-    // SPDX-License-Identifier: LicenseRef-SEL
-    // Log licensing information
-    #[cfg(feature = "enterprise")]
-    init.inner.build_server().log_license_details();
-    // SPDX-SnippetEnd
 
     #[cfg(feature = "dev_mode")]
     if std::env::var("INSERT_TEST_DATA").is_ok() {
         let server = init.inner.build_server();
         test_data::insert_test_data(&server).await;
-        server.insert_test_metrics().await;
     }
 
     // Spawn servers
