@@ -116,9 +116,9 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default=os.environ.get("PGHOST", "localhost"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("PGPORT", "5432")))
-    ap.add_argument("--user", default=os.environ.get("PGUSER", "stalwart"))
-    ap.add_argument("--password", default=os.environ.get("PGPASSWORD", "stalwart"))
-    ap.add_argument("--dbname", default=os.environ.get("PGDATABASE", "stalwart"))
+    ap.add_argument("--user", default=os.environ.get("PGUSER", "mailiam"))
+    ap.add_argument("--password", default=os.environ.get("PGPASSWORD", "mailiam"))
+    ap.add_argument("--dbname", default=os.environ.get("PGDATABASE", "mailiam"))
     ap.add_argument("--table", default="k",
                     help="SUBSPACE_BLOB_LINK table name (default: k)")
     ap.add_argument("--prefix", default="",
