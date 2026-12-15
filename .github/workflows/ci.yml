@@ -320,7 +320,7 @@ jobs:
 
       - name: Build and push amd64
         id: amd64
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: archive/artifact-x86_64-unknown-linux-musl
           platforms: linux/amd64
@@ -331,7 +331,7 @@ jobs:
 
       - name: Build and push arm64
         id: arm64
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: archive/artifact-aarch64-unknown-linux-musl
           platforms: linux/arm64
