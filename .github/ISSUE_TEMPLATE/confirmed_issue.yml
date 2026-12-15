@@ -1,25 +1,37 @@
-name: Bug Report (auto-closed)
-description: Issues opened here are automatically closed. Please report bugs at support.stalw.art instead.
+name: Bug Report
+description: File a bug report for MailiaM
 labels: ["bug"]
-title: "🪲: "
+title: "🐛: "
 body:
   - type: markdown
     attributes:
       value: |
-        > [!CAUTION]
-        > **Issues opened directly in this repository are automatically closed and locked.**
-        >
-        > All bug reports must first be triaged at our support portal: **[support.stalw.art](https://support.stalw.art)**. If a maintainer confirms that your report is a genuine bug, they will create an Issue on your behalf; you do not need to (and should not) open one yourself.
-        >
-        > You can sign in to support.stalw.art with your existing GitHub account, so no separate registration is required.
-        >
-        > **What to do instead:**
-        > - Suspected bug, question, or feature request? Post it at [support.stalw.art](https://support.stalw.art).
-        >
-        > If you proceed and submit this form anyway, your issue will be closed automatically and a comment will be posted explaining this policy.
+        Thanks for reporting a bug in MailiaM. Please fill out the details below so we can reproduce and fix it.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Run `mailiam --version` and paste the output.
+      placeholder: 0.16.25-rl1.0.20
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what actually happened? Include any error output.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal, concrete steps.
+    validations:
+      required: false
   - type: checkboxes
     attributes:
       label: Acknowledgement
       options:
-        - label: I understand that this issue will be automatically closed and that I should post my report at [support.stalw.art](https://support.stalw.art) instead.
+        - label: I have read CONTRIBUTING.md and searched existing issues before opening this report.
           required: true

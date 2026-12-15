@@ -2,6 +2,56 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
+## MailiaM fork
+
+This is **MailiaM**, a 100% FOSS fork of
+[Stalwart](https://github.com/stalwartlabs/stalwart)
+(https://github.com/AlwaysReborn/MailiaM), released under **AGPL-3.0-only**.
+Historical entries below are those of upstream Stalwart, preserved verbatim for
+attribution.
+
+## [0.16.25-rl1.0.38] - 2026-10-22
+
+RiseLabs fork. `--version` prints `0.16.25-rl1.0.38`. Cargo package version stays `0.16.25`.
+
+### Added
+- MailiaM product rebrand: binary name `mailiam`, archives `mailiam-<target>`, and `MAILIAM_*` runtime env vars.
+- Installer features: unified step runner with progress indicators, `--uninstall`, and `--purge` modes with data safety checks.
+- Docker & networking: port 80 exposed across images, HTTP container healthcheck fallback on `:80`.
+- Automated installer test framework in `scripts/test-install.sh`.
+
+### Changed
+- Default runtime and logging paths migrated to `/var/{lib,log}/mailiam` and `/etc/mailiam`.
+- Streamlined installer prompt sequence; removed redundant hostname and DeltaChat endpoint inputs.
+- First-boot initialization honors `MAILIAM_LISTEN_*` and `MAILIAM_DC_*` keys directly into RocksDB store.
+
+## [0.16.25-rl1.0.19] - 2026-10-17
+
+RiseLabs fork. `--version` prints `0.16.25-rl1.0.19`. Cargo package version stays `0.16.25`.
+
+### Added
+- Interactive installer: TTY prompts, update modes, env-driven HTTP/TLS/DeltaChat listen ports.
+- DeltaChat account prefixes (instant vs custom) and username blacklist, advertised on `/api/v1/config`.
+- DeltaChat IMAP/SMTP endpoints in admin (empty host = primary domain). `dclogin` advertises endpoints, `ic`, TLS tokens, and hash algorithm.
+- Web Application `urlPrefix` `/` overlays the baked relay. `/admin` and `/account` stay on the compile-time WebUI.
+
+### Changed
+- Instant and custom account prefixes are independent.
+- MailiaM GHCR image; release archives renamed `mailiam-*`.
+- Client secrets stored as PHC hashes; password hashes must match the server algorithm.
+
+## [0.16.25-rl1] - 2026-10-14
+
+RiseLabs fork. `--version` prints `0.16.25-rl1`. Cargo package version stays `0.16.25`.
+
+### Added
+- Compile-time embed of admin WebUI (`resources/webui.zip`) and DeltaChat relay (`crates/deltachat/assets`). Served from `.rodata`; no download, no unzip on boot.
+- `scripts/fetch-assets.sh` + `resources/assets.lock` pin webui zip SHA and signup-relay rev for rebuilds.
+- Release matrix: linux musl amd64/arm64/armv7, Windows x64, FreeBSD x64. Docker image is scratch musl (amd64+arm64) on GHCR.
+
+### Changed
+- Default GitHub `webui.zip` Application row is no longer inserted. `/admin` and `/account` come from the embed.
+
 ## [0.16.25] - 2026-10-04
 
 If you are upgrading from v0.16.x, replace the binary (or run `docker pull`). If you are upgrading from v0.15.x and below, please read the [upgrading documentation](https://github.com/stalwartlabs/stalwart/blob/main/UPGRADING/v0_16.md) for more information on how to upgrade from previous versions.

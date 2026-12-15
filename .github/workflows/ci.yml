@@ -3,10 +3,6 @@ name: "CI"
 on:
   workflow_dispatch:
     inputs:
-      Docker:
-        required: false
-        default: false
-        type: boolean
       Release:
         required: false
         default: false
@@ -27,83 +23,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  multiarch:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - variant: gnu
-          - variant: musl
-    name: Merge image / ${{matrix.variant}}
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-      attestations: write
-      packages: write
-    needs: [linux]
-    if: github.event_name == 'push' || inputs.Docker
-    steps:
-      - name: Install Cosign
-        uses: sigstore/cosign-installer@v4.1.2
-      - name: Log In to GitHub Container Registry
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{github.repository_owner}}
-          password: ${{github.token}}
-
-      - name: Log In to DockerHub
-        uses: docker/login-action@v4
-        with:
-          username: ${{secrets.DOCKERHUB_USERNAME}}
-          password: ${{secrets.DOCKERHUB_TOKEN}}
-
-      - name: Download ${{matrix.variant}} meta bake definition
-        uses: actions/download-artifact@v8
-        with:
-          name: bake-meta-${{matrix.variant}}
-          path: ${{ runner.temp }}/${{matrix.variant}}
-
-      - name: Download ${{matrix.variant}} digests
-        uses: actions/download-artifact@v8
-        with:
-          path: ${{ runner.temp }}/${{matrix.variant}}/digests
-          pattern: digests-${{matrix.variant}}-*
-          merge-multiple: true
-
-      - name: Create ${{matrix.variant}} manifest list and push
-        working-directory: ${{ runner.temp }}/${{matrix.variant}}/digests
-        run: |
-          docker buildx imagetools create $(jq -cr '.target."docker-metadata-action".tags | map(select(startswith("ghcr.io/${{github.repository}}")) | "-t " + .) | join(" ")' ${{ runner.temp }}/${{matrix.variant}}/bake-meta.json) \
-            $(printf 'ghcr.io/${{github.repository}}@sha256:%s ' *)
-          docker buildx imagetools create $(jq -cr '.target."docker-metadata-action".tags | map(select(startswith("index.docker.io/${{github.repository}}")) | "-t " + .) | join(" ")' ${{ runner.temp }}/${{matrix.variant}}/bake-meta.json) \
-            $(printf 'index.docker.io/${{github.repository}}@sha256:%s ' *)
-
-      - name: Inspect ${{matrix.variant}} image
-        id: manifest-digest
-        run: |
-          docker buildx imagetools inspect --format '{{json .Manifest}}' ghcr.io/${{github.repository}}:$(jq -r '.target."docker-metadata-action".args.DOCKER_META_VERSION' ${{ runner.temp }}/${{matrix.variant}}/bake-meta.json) | jq -r '.digest' > GHCR_DIGEST_SHA
-          echo "GHCR_DIGEST_SHA=$(cat GHCR_DIGEST_SHA)" | tee -a "${GITHUB_ENV}"
-          docker buildx imagetools inspect --format '{{json .Manifest}}' index.docker.io/${{github.repository}}:$(jq -r '.target."docker-metadata-action".args.DOCKER_META_VERSION' ${{ runner.temp }}/${{matrix.variant}}/bake-meta.json) | jq -r '.digest' > DOCKERHUB_DIGEST_SHA
-          echo "DOCKERHUB_DIGEST_SHA=$(cat DOCKERHUB_DIGEST_SHA)" | tee -a "${GITHUB_ENV}"
-          cosign sign --yes $(jq --arg GHCR_DIGEST_SHA "$(cat GHCR_DIGEST_SHA)" -cr '.target."docker-metadata-action".tags | map(select(startswith("ghcr.io/${{github.repository}}")) | . + "@" + $GHCR_DIGEST_SHA) | join(" ")' ${{ runner.temp }}/${{matrix.variant}}/bake-meta.json)
-          cosign sign --yes $(jq --arg DOCKERHUB_DIGEST_SHA "$(cat DOCKERHUB_DIGEST_SHA)" -cr '.target."docker-metadata-action".tags | map(select(startswith("index.docker.io/${{github.repository}}")) | . + "@" + $DOCKERHUB_DIGEST_SHA) | join(" ")' ${{ runner.temp }}/${{matrix.variant}}/bake-meta.json)
-
-      - name: Attest GHCR
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-name: ghcr.io/${{github.repository}}
-          subject-digest: ${{ env.GHCR_DIGEST_SHA }}
-          push-to-registry: true
-
-      - name: Attest Dockerhub
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-name: index.docker.io/${{github.repository}}
-          subject-digest: ${{ env.DOCKERHUB_DIGEST_SHA }}
-          push-to-registry: true
-
   linux:
     permissions:
       id-token: write
@@ -114,43 +33,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: x86_64-unknown-linux-gnu
-            platform: linux/amd64
-            suffix: ""
-            build_env: ""
           - target: x86_64-unknown-linux-musl
             platform: linux/amd64
-            suffix: "-alpine"
-            build_env: ""
-          - target: aarch64-unknown-linux-gnu
-            platform: linux/arm64
             suffix: ""
-            build_env: "JEMALLOC_SYS_WITH_LG_PAGE=16 "
+            build_env: ""
           - target: aarch64-unknown-linux-musl
             platform: linux/arm64
-            suffix: "-alpine"
-            build_env: "JEMALLOC_SYS_WITH_LG_PAGE=16 "
-          - target: armv7-unknown-linux-gnueabihf
-            platform: linux/arm/v7
             suffix: ""
             build_env: "JEMALLOC_SYS_WITH_LG_PAGE=16 "
           - target: armv7-unknown-linux-musleabihf
             platform: linux/arm/v7
-            suffix: "-alpine"
-            build_env: "JEMALLOC_SYS_WITH_LG_PAGE=16 "
-          - target: arm-unknown-linux-gnueabihf
-            platform: linux/arm/v6
             suffix: ""
-            build_env: ""
-          - target: arm-unknown-linux-musleabihf
-            platform: linux/arm/v6
-            suffix: "-alpine"
-            build_env: ""
+            build_env: "JEMALLOC_SYS_WITH_LG_PAGE=16 "
     name: Build / ${{matrix.target}}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Fetch pinned frontend assets
+        run: sh scripts/fetch-assets.sh
 
       - name: Free disk space (heavy ARM targets)
         if: contains(matrix.target, 'arm') || contains(matrix.target, 'aarch64')
@@ -197,11 +104,8 @@ jobs:
           username: ${{github.repository_owner}}
           password: ${{github.token}}
 
-      - name: Log In to DockerHub
-        uses: docker/login-action@v4
-        with:
-          username: ${{secrets.DOCKERHUB_USERNAME}}
-          password: ${{secrets.DOCKERHUB_TOKEN}}
+      - name: Lowercase GHCR repo
+        run: echo "GHCR_REPO=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
 
       - name: Calculate shasum of external deps
         id: cal-dep-shasum
@@ -238,40 +142,20 @@ jobs:
             }
           skip-extraction: ${{ steps.cargo-cache.outputs.cache-hit }} && ${{ steps.apt-cache.outputs.cache-hit }}
 
-      - name: Extract Metadata for Docker
-        uses: docker/metadata-action@v6
-        id: meta
-        with:
-          images: |
-            index.docker.io/${{github.repository}}
-            ghcr.io/${{github.repository}}
-          flavor: |
-            suffix=${{matrix.suffix}},onlatest=true
-          tags: |
-            type=ref,event=tag
-            type=ref,event=branch,prefix=branch-
-            type=edge,branch=main
-            type=semver,pattern=v{{major}}.{{minor}}
-
       - name: Build Artifact
         id: bake
         uses: docker/bake-action@v7
         env:
           DOCKER_BUILD_RECORD_UPLOAD: false
           TARGET: ${{matrix.target}}
-          GHCR_REPO: ghcr.io/${{github.repository}}
           BUILD_ENV: ${{matrix.build_env}}
           DOCKER_PLATFORM: ${{matrix.platform}}
           SUFFIX: ${{matrix.suffix}}
         with:
           source: .
-          set: |
-            *.tags=
-            image.output=type=image,"name=ghcr.io/${{github.repository}},index.docker.io/${{github.repository}}",push-by-digest=true,name-canonical=true,push=true,compression=zstd,compression-level=9,force-compression=true,oci-mediatypes=true
           files: |
             docker-bake.hcl
-            ${{ steps.meta.outputs.bake-file }}
-          targets: ${{(github.event_name == 'push' || inputs.Docker) && 'build,image' || 'build'}}
+          targets: build
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7.0.1
@@ -280,41 +164,6 @@ jobs:
           path: |
             artifact
             !artifact/*.json
-
-      - name: Export digest & Rename meta bake definition file
-        if: github.event_name == 'push' || inputs.Docker
-        run: |
-          mv "${{ steps.meta.outputs.bake-file }}" "${{ runner.temp }}/bake-meta.json"
-          mkdir -p ${{ runner.temp }}/digests
-          digest="${{ fromJSON(steps.bake.outputs.metadata).image['containerimage.digest'] }}"
-          touch "${{ runner.temp }}/digests/${digest#sha256:}"
-
-      - name: Upload digest
-        if: github.event_name == 'push' || inputs.Docker
-        uses: actions/upload-artifact@v7.0.1
-        with:
-          name: digests-${{matrix.suffix == '' && 'gnu' || 'musl'}}-${{ matrix.target }}
-          path: ${{ runner.temp }}/digests/*
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Upload GNU meta bake definition
-        uses: actions/upload-artifact@v7.0.1
-        if: (github.event_name == 'push' || inputs.Docker) && endsWith(matrix.target,'gnu') && startsWith(matrix.target,'x86')
-        with:
-          name: bake-meta-gnu
-          path: ${{ runner.temp }}/bake-meta.json
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Upload musl meta bake definition
-        uses: actions/upload-artifact@v7.0.1
-        if: (github.event_name == 'push' || inputs.Docker) && endsWith(matrix.target,'musl') && startsWith(matrix.target,'x86')
-        with:
-          name: bake-meta-musl
-          path: ${{ runner.temp }}/bake-meta.json
-          if-no-files-found: error
-          retention-days: 1
 
   windows:
     name: Build / ${{matrix.target}}
@@ -330,6 +179,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Fetch pinned frontend assets
+        shell: bash
+        run: sh scripts/fetch-assets.sh
+
       - name: Run sccache-cache
         uses: mozilla-actions/sccache-action@v0.0.11
         with:
@@ -338,54 +196,9 @@ jobs:
       - name: Build
         run: |
           rustup target add ${{matrix.target}}
-          cargo build --release --target ${{matrix.target}} -p stalwart --no-default-features --features "sqlite postgres mysql rocks s3 redis azure nats enterprise"
+          cargo build --release --target ${{matrix.target}} -p mailiam --no-default-features --features "sqlite postgres mysql rocks s3 redis azure nats"
           mkdir -p artifacts
-          mv ./target/${{matrix.target}}/release/stalwart.exe ./artifacts/stalwart.exe
-
-      - name: Upload Artifacts
-        uses: actions/upload-artifact@v7.0.1
-        with:
-          name: artifact-${{matrix.target}}
-          path: artifacts
-
-  macos:
-    name: Build / ${{matrix.target}}
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: aarch64-apple-darwin
-          - target: x86_64-apple-darwin
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Run sccache-cache
-        uses: mozilla-actions/sccache-action@v0.0.11
-        with:
-          disable_annotations: true
-
-      #- name: Build FoundationDB Edition
-      #  env:
-      #    GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      #  run: |
-      #    rustup target add ${{matrix.target}}
-      #    # Pin FoundationDB 7.4.x (Apple publishes these as prereleases)
-      #    curl --retry 5 -Lso foundationdb.pkg "$(gh api -X GET /repos/apple/foundationdb/releases --jq '[.[] | select(.tag_name | startswith("7.4."))] | sort_by(.tag_name | split(".") | map(tonumber)) | reverse | .[0].assets[] | select(.name | test("${{startsWith(matrix.target, 'x86') && 'x86_64' || 'arm64'}}" + ".pkg$")) | .browser_download_url')"
-      #    echo "=== Package contents ==="
-      #    pkgutil --payload-files foundationdb.pkg || true
-      #    sudo installer -allowUntrusted -verbose -dumplog -pkg foundationdb.pkg -target /
-      #    cargo build --release --target ${{matrix.target}} -p stalwart --no-default-features --features "foundationdb s3 redis nats enterprise"
-      #    mkdir -p artifacts
-      #    mv ./target/${{matrix.target}}/release/stalwart ./artifacts/stalwart-foundationdb
-
-      - name: Build
-        run: |
-          rustup target add ${{matrix.target}}
-          cargo build --release --target ${{matrix.target}} -p stalwart --no-default-features --features "sqlite postgres mysql rocks s3 redis azure nats enterprise"
-          mkdir -p artifacts
-          mv ./target/${{matrix.target}}/release/stalwart ./artifacts/stalwart
+          mv ./target/${{matrix.target}}/release/mailiam.exe ./artifacts/mailiam.exe
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7.0.1
@@ -408,6 +221,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Fetch pinned frontend assets
+        run: sh scripts/fetch-assets.sh
 
       - name: Build in FreeBSD VM
         uses: vmactions/freebsd-vm@v1
@@ -439,15 +260,92 @@ jobs:
             export CARGO_TARGET_DIR=/tmp/target
             export CARGO_TERM_COLOR=always
             export CARGO_NET_RETRY=10
-            cargo build --release -p stalwart --no-default-features --features "sqlite postgres mysql rocks s3 redis azure nats enterprise"
+            cargo build --release -p mailiam --no-default-features --features "sqlite postgres mysql rocks s3 redis azure nats"
             mkdir -p artifacts
-            cp /tmp/target/release/stalwart artifacts/stalwart
+            cp /tmp/target/release/mailiam artifacts/mailiam
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7.0.1
         with:
           name: artifact-${{matrix.target}}
           path: artifacts
+
+  docker:
+    name: Docker
+    needs: [linux]
+    if: github.event_name == 'push' || inputs.Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download musl artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: artifact-*-unknown-linux-musl
+          path: archive
+
+      - name: Stage Dockerfiles
+        run: |
+          test -f archive/artifact-x86_64-unknown-linux-musl/mailiam
+          test -f archive/artifact-aarch64-unknown-linux-musl/mailiam
+          cp Dockerfile.image archive/artifact-x86_64-unknown-linux-musl/Dockerfile
+          cp Dockerfile.image archive/artifact-aarch64-unknown-linux-musl/Dockerfile
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log In to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ github.token }}
+
+      - name: Lowercase GHCR image
+        run: echo "GHCR_REPO=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/mailiam" >> "$GITHUB_ENV"
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.GHCR_REPO }}
+          tags: |
+            type=match,pattern=v(.*),group=1,enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            type=raw,value=nightly,enable=${{ !startsWith(github.ref, 'refs/tags/') }}
+
+      - name: Build and push amd64
+        id: amd64
+        uses: docker/build-push-action@v6
+        with:
+          context: archive/artifact-x86_64-unknown-linux-musl
+          platforms: linux/amd64
+          provenance: false
+          sbom: false
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=${{ env.GHCR_REPO }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Build and push arm64
+        id: arm64
+        uses: docker/build-push-action@v6
+        with:
+          context: archive/artifact-aarch64-unknown-linux-musl
+          platforms: linux/arm64
+          provenance: false
+          sbom: false
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=${{ env.GHCR_REPO }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Create multi-arch manifest
+        run: |
+          docker buildx imagetools create \
+            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            "${GHCR_REPO}@${{ steps.amd64.outputs.digest }}" \
+            "${GHCR_REPO}@${{ steps.arm64.outputs.digest }}"
 
   release:
     name: Release
@@ -456,7 +354,7 @@ jobs:
       contents: write
       attestations: write
     if: github.event_name == 'push' || inputs.Release
-    needs: [linux, windows, macos, freebsd]
+    needs: [linux, windows, freebsd]
     runs-on: ubuntu-latest
     steps:
       # Must run before artifacts are downloaded — checkout cleans the workspace.
@@ -474,18 +372,28 @@ jobs:
         run: |
           set -eux
           BASE_DIR="$(pwd)/archive"
+          short_target() {
+              case "$1" in
+                  artifact-x86_64-unknown-linux-musl) echo x86_64-linux ;;
+                  artifact-aarch64-unknown-linux-musl) echo aarch64-linux ;;
+                  artifact-armv7-unknown-linux-musleabihf) echo armv7-linux ;;
+                  artifact-x86_64-unknown-freebsd) echo x86_64-freebsd ;;
+                  artifact-x86_64-pc-windows-msvc) echo x86_64-windows ;;
+                  *) echo "unknown artifact dir: $1" >&2; exit 1 ;;
+              esac
+          }
+          PRODUCT=mailiam
           compress_files() {
               local dir="$1"
-              local archive_dir_name="${dir#artifact-}"
+              local short
+              short="$(short_target "$dir")"
               cd "$dir"
-              # Process each file in the directory
               for file in `ls`; do
-                  filename="${file%.*}"
                   extension="${file##*.}"
                   if [ "$extension" = "exe" ]; then
-                      7z a -tzip "${filename}-${archive_dir_name}.zip" "$file" > /dev/null
+                      7z a -tzip "${PRODUCT}-${short}.zip" "$file" > /dev/null
                   else
-                      tar -czf "${filename}-${archive_dir_name}.tar.gz" "$file"
+                      tar -czf "${PRODUCT}-${short}.tar.gz" "$file"
                   fi
               done
               cd $BASE_DIR
@@ -542,7 +450,7 @@ jobs:
 
   publish:
     name: Publish release
-    needs: [linux, windows, macos, freebsd, multiarch, release]
+    needs: [linux, windows, freebsd, release, docker]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
@@ -555,7 +463,7 @@ jobs:
 
   cleanup:
     name: Cleanup failed release
-    needs: [linux, windows, macos, freebsd, multiarch, release]
+    needs: [linux, windows, freebsd, release, docker]
     if: failure() && startsWith(github.ref, 'refs/tags/') && github.run_attempt >= 3
     runs-on: ubuntu-latest
     permissions:

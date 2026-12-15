@@ -1,18 +1,17 @@
 > [!IMPORTANT]
-> **If you are not an approved contributor, this pull request will be closed automatically.**
+> Thanks for contributing to MailiaM! Before opening a pull request, please read
+> [CONTRIBUTING.md](https://github.com/AlwaysReborn/MailiaM/blob/main/CONTRIBUTING.md).
 >
-> Stalwart only accepts pull requests from approved contributors, and LLM-generated code is not accepted. Please read [CONTRIBUTING.md](https://github.com/stalwartlabs/stalwart/blob/main/CONTRIBUTING.md) before going further.
->
-> **Discuss your change first at [support.stalw.art](https://support.stalw.art).** You can sign in with your GitHub account. If a maintainer approves the change, you will be added to the list of approved contributors and can open the pull request.
->
-> **If this is a bug fix, also report the bug at [support.stalw.art](https://support.stalw.art).** Once a maintainer confirms it, an issue is created on your behalf.
+> MailiaM accepts pull requests from anyone. Every line you submit must be written
+> or reviewed by you, and you must be able to explain it. Please verify the change
+> locally with `cargo check --workspace --all-targets` before submitting.
 
 ## What does this change and why?
 
-## Link to the support.stalw.art discussion
+## Link to the related issue or discussion
 
 ## How was it tested?
 
 - [ ] I have read CONTRIBUTING.md.
-- [ ] I am an approved contributor and have discussed this change at [support.stalw.art](https://support.stalw.art).
+- [ ] The change was verified locally (`cargo check --workspace --all-targets`).
 - [ ] Every line in this pull request was written or reviewed by me, and I can explain it.
