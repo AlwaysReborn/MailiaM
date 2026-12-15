@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 // This file is auto-generated. Do not edit directly.
@@ -127,6 +128,7 @@ pub enum ObjectInner {
     TracingStore(TracingStore),
     WebDav(WebDav),
     WebHook(WebHook),
+    DeltaChat(DeltaChat),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -249,6 +251,7 @@ pub enum ObjectType {
     TracingStore = 114,
     WebDav = 115,
     WebHook = 116,
+    DeltaChat = 117,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -1189,4 +1192,36 @@ pub enum Property {
     Zone = 749,
     ZoneIpV4 = 98,
     ZoneIpV6 = 99,
+    RegistrationOpen = 935,
+    InstantAccountsEnabled = 936,
+    CustomAccountsEnabled = 937,
+    FrontendPath = 938,
+    AllowedDomains = 939,
+    AltchaRequired = 946,
+    AltchaMaxNumber = 947,
+    AltchaHmacSecret = 948,
+    ImapHost = 949,
+    ImapPort = 950,
+    ImapSecurity = 951,
+    SmtpHost = 952,
+    SmtpPort = 953,
+    SmtpSecurity = 954,
+    CertificateChecks = 955,
+    InstantPrefixEnabled = 956,
+    InstantPrefix = 957,
+    CustomPrefixEnabled = 958,
+    CustomPrefix = 959,
+    UsernameBlacklist = 960,
+    PlatformNameEn = 961,
+    PlatformNameFa = 962,
+    PlatformIcon = 963,
+    PlatformImageUrl = 964,
+    AdminContacts = 965,
+    DonationLinks = 966,
+    DownloadLinks = 967,
+    TitleFa = 968,
+    Link = 969,
+    Icon = 970,
+    ImageUrl = 971,
+    IsDirect = 972,
 }

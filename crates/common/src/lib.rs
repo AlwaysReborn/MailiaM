@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 #![warn(clippy::large_futures)]
@@ -72,23 +73,15 @@ pub mod sharing;
 pub mod storage;
 pub mod telemetry;
 
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
-
-#[cfg(feature = "enterprise")]
-pub mod enterprise;
-
-// SPDX-SnippetEnd
 
 pub use psl;
 
-pub static VERSION_PRIVATE: &str = env!("CARGO_PKG_VERSION");
+pub static VERSION_PRIVATE: &str = env!("MAILIAM_VERSION");
 pub static VERSION_PUBLIC: &str = "1.0.0";
 
-pub static USER_AGENT: &str = "Stalwart/1.0.0";
-pub static DAEMON_NAME: &str = concat!("Stalwart v", env!("CARGO_PKG_VERSION"),);
-pub static PROD_ID: &str = "-//Stalwart Labs LLC//Stalwart Server//EN";
+pub static USER_AGENT: &str = "MailiaM/1.0.0";
+pub static DAEMON_NAME: &str = concat!("MailiaM v", env!("MAILIAM_VERSION"),);
+pub static PROD_ID: &str = "-//RiseLabs//MailiaM Server//EN";
 
 /*
 
@@ -384,12 +377,6 @@ pub struct Core {
     pub groupware: GroupwareConfig,
     pub metrics: Metrics,
 
-    // SPDX-SnippetBegin
-    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-    // SPDX-License-Identifier: LicenseRef-SEL
-    #[cfg(feature = "enterprise")]
-    pub enterprise: Option<enterprise::Enterprise>,
-    // SPDX-SnippetEnd
 }
 
 pub trait BuildServer {

@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::{Server, manager::fetch_resource};
@@ -139,6 +140,13 @@ impl WebApplications {
         let mut routes = AHashMap::with_capacity(previous.len());
 
         for app in self.applications.load().as_ref() {
+            if app
+                .prefixes
+                .iter()
+                .all(|p| p == "admin" || p == "account")
+            {
+                continue;
+            }
             match app
                 .unpack(server, self.next_generation(), update, sweep_orphans)
                 .await
@@ -461,9 +469,10 @@ impl Default for WebApplications {
     }
 }
 
-fn rewrite_index(html: &str, prefix: &str, oauth_client_id_meta: Option<&str>) -> Vec<u8> {
+pub fn rewrite_index(html: &str, prefix: &str, oauth_client_id_meta: Option<&str>) -> Vec<u8> {
     let mut edits = [
         html.find(BASE_HREF)
+            .filter(|_| !prefix.is_empty())
             .map(|at| (at, BASE_HREF.len(), IndexEdit::BaseHref(prefix))),
         oauth_client_id_meta.and_then(|meta| {
             html.find(OAUTH_CLIENT_ID)
@@ -524,12 +533,12 @@ mod tests {
 
     #[test]
     fn index_is_rewritten_with_the_prefix_and_client_id() {
-        let meta = oauth_client_id_meta("stalwart-webui");
+        let meta = oauth_client_id_meta("mailiam-webui");
         let html = String::from_utf8(rewrite_index(INDEX, "admin", Some(&meta))).unwrap();
 
         assert!(html.contains("<base href=\"/admin/\" />"), "{html}");
         assert!(
-            html.contains("<meta name=\"oauth-client-id\" content=\"stalwart-webui\" />"),
+            html.contains("<meta name=\"oauth-client-id\" content=\"mailiam-webui\" />"),
             "{html}"
         );
         assert!(html.contains("<title>Portal</title>"), "{html}");
@@ -549,9 +558,16 @@ mod tests {
     }
 
     #[test]
+    fn empty_prefix_keeps_root_base_href() {
+        let html = String::from_utf8(rewrite_index(INDEX, "", None)).unwrap();
+        assert!(html.contains("<base href=\"/\" />"), "{html}");
+        assert!(!html.contains("<base href=\"//\""), "{html}");
+    }
+
+    #[test]
     fn index_without_a_placeholder_is_left_alone() {
         let bundle = "<head>\n  <base href=\"/\" />\n</head>";
-        let meta = oauth_client_id_meta("stalwart-webui");
+        let meta = oauth_client_id_meta("mailiam-webui");
         let html = String::from_utf8(rewrite_index(bundle, "admin", Some(&meta))).unwrap();
 
         assert_eq!(html, "<head>\n  <base href=\"/admin/\" />\n</head>");
@@ -586,7 +602,7 @@ mod tests {
     }
 
     async fn fixture(name: &str, client_id: Option<&str>) -> WebApplications {
-        let dir = TempDir::new(std::env::temp_dir().join(format!("stalwart-app-{name}")));
+        let dir = TempDir::new(std::env::temp_dir().join(format!("mailiam-app-{name}")));
         dir.create().await.unwrap();
         tokio::fs::write(dir.path.join("index.html"), INDEX)
             .await
@@ -672,6 +688,37 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn empty_prefix_serves_as_root_catch_all() {
+        let dir = TempDir::new(std::env::temp_dir().join("mailiam-app-root"));
+        dir.create().await.unwrap();
+        tokio::fs::write(dir.path.join("index.html"), INDEX)
+            .await
+            .unwrap();
+
+        let mut resources = AHashMap::new();
+        resources.insert(
+            "index.html".to_string(),
+            Resource::new("text/html", dir.path.join("index.html")),
+        );
+        let routes = Arc::new(AppRoutes {
+            resources,
+            oauth_client_id_meta: None,
+            _bundle_dir: dir,
+        });
+        let mut map = AHashMap::new();
+        map.insert(String::new(), routes);
+        let apps = WebApplications::new();
+        apps.routes.store(Arc::new(map));
+
+        let html = serve_html(&apps, "", "").await;
+        assert!(html.contains("<base href=\"/\" />"), "{html}");
+        assert!(!html.contains("<base href=\"//\""), "{html}");
+
+        let html = serve_html(&apps, "", "apps/custom").await;
+        assert!(html.contains("<base href=\"/\" />"), "{html}");
+    }
+
+    #[tokio::test]
     async fn serving_index_without_a_client_id_keeps_the_placeholder() {
         let apps = fixture("serve-unconfigured", None).await;
 
@@ -691,7 +738,7 @@ mod tests {
     }
     #[tokio::test]
     async fn missing_parent_directories_are_created() {
-        let base = std::env::temp_dir().join("stalwart-app-nested");
+        let base = std::env::temp_dir().join("mailiam-app-nested");
         let _ = tokio::fs::remove_dir_all(&base).await;
 
         let dir = TempDir::new(base.join("webui").join("0"));
@@ -724,7 +771,7 @@ mod tests {
 
     #[tokio::test]
     async fn sweeping_orphans_spares_the_current_generation() {
-        let base = std::env::temp_dir().join("stalwart-app-sweep");
+        let base = std::env::temp_dir().join("mailiam-app-sweep");
         let _ = tokio::fs::remove_dir_all(&base).await;
 
         let current = TempDir::new(base.join("1"));

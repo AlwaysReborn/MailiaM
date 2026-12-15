@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use super::*;
@@ -190,7 +191,7 @@ impl Network {
             }),
             info: Info {
                 provider: Provider {
-                    name: "Stalwart".into(),
+                    name: "MailiaM".into(),
                     ..Default::default()
                 },
                 ..Default::default()
@@ -416,7 +417,7 @@ impl Http {
             http_headers.push((
                 hyper::header::ACCESS_CONTROL_ALLOW_HEADERS,
                 hyper::header::HeaderValue::from_static(
-                    "Authorization, Content-Type, Accept, X-Requested-With",
+                    "Authorization, Content-Type, Accept, X-Requested-With, Idempotency-Key",
                 ),
             ));
             http_headers.push((

@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::config::storage::Storage;
@@ -40,12 +41,6 @@ pub enum TelemetrySubscriberType {
     Webhook(WebhookTracer),
     #[cfg(unix)]
     JournalTracer(crate::telemetry::tracers::journald::Subscriber),
-    // SPDX-SnippetBegin
-    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-    // SPDX-License-Identifier: LicenseRef-SEL
-    #[cfg(feature = "enterprise")]
-    StoreTracer(StoreTracer),
-    // SPDX-SnippetEnd
 }
 
 #[derive(Debug)]
@@ -92,16 +87,6 @@ pub struct WebhookTracer {
     pub client: reqwest::Client,
 }
 
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
-#[derive(Debug)]
-#[cfg(feature = "enterprise")]
-pub struct StoreTracer {
-    pub store: store::Store,
-    pub data: Option<store::Store>,
-}
-// SPDX-SnippetEnd
 
 #[derive(Debug)]
 pub enum RotationStrategy {
@@ -157,7 +142,7 @@ impl Telemetry {
 }
 
 impl Tracers {
-    pub async fn parse(bp: &mut Bootstrap, storage: &Storage) -> Self {
+    pub async fn parse(bp: &mut Bootstrap, _storage: &Storage) -> Self {
         let mut custom_levels = AHashMap::new();
         let mut tracers: Vec<TelemetrySubscriber> = Vec::new();
         let mut global_interests = Interests::default();
@@ -402,12 +387,6 @@ impl Tracers {
                     TelemetrySubscriberType::JournalTracer(_) => {
                         EventType::Telemetry(TelemetryEvent::JournalError).into()
                     }
-                    // SPDX-SnippetBegin
-                    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                    // SPDX-License-Identifier: LicenseRef-SEL
-                    #[cfg(feature = "enterprise")]
-                    TelemetrySubscriberType::StoreTracer(_) => None,
-                    // SPDX-SnippetEnd
                 };
 
                 // Parse disabled events
@@ -431,32 +410,6 @@ impl Tracers {
                 }
             }
 
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-
-            // Parse tracing history
-            #[cfg(feature = "enterprise")]
-            if storage.tracing.is_active() {
-                let mut tracer = TelemetrySubscriber {
-                    id: "history".to_string(),
-                    interests: Default::default(),
-                    lossy: false,
-                    typ: TelemetrySubscriberType::StoreTracer(StoreTracer {
-                        data: (!storage.tracing.is_same(&storage.data))
-                            .then(|| storage.data.clone()),
-                        store: storage.tracing.clone(),
-                    }),
-                };
-
-                for event_type in StoreTracer::default_events() {
-                    tracer.interests.set(event_type);
-                    global_interests.set(event_type);
-                }
-
-                tracers.push(tracer);
-            }
-            // SPDX-SnippetEnd
 
             // Parse webhooks
             for hook in bp.list_infallible::<WebHook>().await {
@@ -551,7 +504,7 @@ impl Tracers {
             }
         } else {
             // Add default tracer if none were found
-            let level = std::env::var("STALWART_RECOVERY_MODE_LOG_LEVEL")
+            let level = std::env::var("MAILIAM_RECOVERY_MODE_LOG_LEVEL")
                 .ok()
                 .and_then(|level| Level::from_str(&level).ok())
                 .unwrap_or(Level::Info);
@@ -589,10 +542,10 @@ impl Metrics {
     pub async fn parse(bp: &mut Bootstrap) -> Self {
         let metrics = bp.setting_infallible::<structs::Metrics>().await;
         let resource = Resource::builder()
-            .with_service_name("stalwart")
+            .with_service_name("mailiam")
             .with_attribute(KeyValue::new(SERVICE_VERSION, env!("CARGO_PKG_VERSION")))
             .build();
-        let instrumentation = InstrumentationScope::builder("stalwart")
+        let instrumentation = InstrumentationScope::builder("mailiam")
             .with_version(env!("CARGO_PKG_VERSION"))
             .build();
 

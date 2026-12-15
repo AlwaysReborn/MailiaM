@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 #![warn(clippy::large_futures)]
@@ -13,7 +14,7 @@ use imap_proto::{ResponseCode, StatusResponse, protocol::capability::Capability}
 pub mod core;
 pub mod op;
 
-static SERVER_GREETING: &str = "Stalwart IMAP4rev2 at your service.";
+static SERVER_GREETING: &str = "MailiaM IMAP4rev2 at your service.";
 
 pub(crate) static GREETING_WITH_TLS: LazyLock<Vec<u8>> =
     LazyLock::new(|| build_greeting(true, true));

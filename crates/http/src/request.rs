@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::{
@@ -19,7 +20,7 @@ use crate::{
 use common::{
     BuildServer, Inner, KV_ACME, Server,
     ipc::PushEvent,
-    manager::application::Resource,
+    manager::{application::Resource, embedded::serve_embedded_webui},
     network::{SessionData, SessionManager, SessionStream},
 };
 use dav::{DavMethod, request::DavRequestHandler};
@@ -44,12 +45,6 @@ use jmap::{
     websocket::upgrade::WebSocketUpgrade,
 };
 use jmap_proto::request::{Request, capability::Session};
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
-#[cfg(feature = "enterprise")]
-use scim::request::ScimRequestHandler;
-// SPDX-SnippetEnd
 use percent_encoding::percent_decode_str;
 use registry::schema::enums::Permission;
 use std::{net::IpAddr, str::FromStr, sync::Arc};
@@ -442,42 +437,45 @@ impl ParseHttp for Server {
                 }
                 _ => (),
             },
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-            #[cfg(feature = "enterprise")]
-            "scim" => {
-                let (_in_flight, access_token) = if req.authorization().is_some() {
-                    match self.authenticate_headers(&req, &session).await {
-                        Ok((in_flight, access_token)) => (in_flight, Some(access_token)),
-                        Err(err) => {
-                            let response =
-                                scim::error::Error::from(err).into_response(session.session_id);
-                            return Ok(response);
-                        }
-                    }
-                } else if let Err(err) = self
-                    .is_http_anonymous_request_allowed(session.remote_ip)
+            "apps" if req.uri().path().starts_with("/apps/xdcstore/") => {
+                self.is_http_anonymous_request_allowed(session.remote_ip)
+                    .await?;
+
+                let dc_obj = self
+                    .registry()
+                    .object::<registry::schema::structs::DeltaChat>(types::id::Id::singleton())
                     .await
-                {
-                    return Ok(scim::error::Error::from(err).into_response(session.session_id));
-                } else {
-                    (None, None)
+                    .map_err(|err| trc::ResourceEvent::Error.reason(err))?;
+                let settings = match dc_obj {
+                    Some(dc) => deltachat::config::DeltaChatSettings::from(dc),
+                    None => deltachat::config::DeltaChatSettings::default(),
                 };
 
-                return Ok(self.handle_scim_request(req, session, access_token).await);
+                if !settings.enabled {
+                    return Err(trc::ResourceEvent::NotFound.into_err());
+                }
+
+                if let Some((bytes, content_type)) = deltachat::dispatch_xdc_asset(req.uri().path()) {
+                    return Ok(HttpResponse::new(StatusCode::OK)
+                        .with_content_type(content_type)
+                        .with_immutable_cache()
+                        .with_binary_body(bytes.to_vec()));
+                } else {
+                    return Err(trc::ResourceEvent::NotFound.into_err());
+                }
             }
-            // SPDX-SnippetEnd
             "api" => {
                 // Allow CORS preflight requests
                 if req.method() == Method::OPTIONS {
-                    return Ok(HttpResponse::new(StatusCode::NO_CONTENT));
+                    return Ok(HttpResponse::new(StatusCode::NO_CONTENT).with_cors_unrestricted());
                 }
 
                 return Ok(match self.handle_api_request(&mut req, &session).await {
                     Ok(response) => response,
                     Err(err) => {
-                        let response = err.into_http_response(AuthChallenge::Bearer);
+                        let response = err
+                            .into_http_response(AuthChallenge::Bearer)
+                            .with_cors_unrestricted();
                         trc::error!(err.span_id(session.session_id));
                         response
                     }
@@ -506,22 +504,6 @@ impl ParseHttp for Server {
                     && req.method() == Method::GET
                     && path.next().unwrap_or_default() == "rsvp"
                 {
-                    // SPDX-SnippetBegin
-                    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                    // SPDX-License-Identifier: LicenseRef-SEL
-                    #[cfg(feature = "enterprise")]
-                    if let Some(page) = self
-                        .core
-                        .enterprise
-                        .as_ref()
-                        .and_then(|e| e.template_scheduling_web.as_ref())
-                    {
-                        return Ok(HttpResponse::new(StatusCode::OK)
-                            .with_content_type("text/html; charset=utf-8")
-                            .with_text_body(page.to_string())
-                            .with_no_store());
-                    }
-                    // SPDX-SnippetEnd
 
                     return Ok(HttpResponse::new(StatusCode::OK)
                         .with_content_type("text/html; charset=utf-8")
@@ -623,42 +605,6 @@ impl ParseHttp for Server {
                 }
                 _ => (),
             },
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-            #[cfg(feature = "enterprise")]
-            "logo" if self.is_enterprise_edition() => {
-                let domain_hint = req
-                    .uri()
-                    .query()
-                    .and_then(|q| {
-                        form_urlencoded::parse(q.as_bytes())
-                            .find(|(k, v)| k == "domain" && !v.is_empty())
-                            .map(|(_, v)| v)
-                    })
-                    .or_else(|| {
-                        req.headers()
-                            .get(header::HOST)
-                            .and_then(|h| h.to_str().ok())
-                            .map(|h| h.rsplit_once(':').map_or(h, |(h, _)| h))
-                            .map(std::borrow::Cow::Borrowed)
-                    });
-                match self
-                    .logo_resource(domain_hint.as_deref().unwrap_or_default())
-                    .await
-                {
-                    Ok(Some(resource)) => {
-                        return Ok(resource.into_http_response());
-                    }
-                    Ok(None) => {
-                        return Err(trc::ResourceEvent::NotFound.into_err());
-                    }
-                    Err(err) => {
-                        trc::error!(err.span_id(session.session_id));
-                    }
-                }
-            }
-            // SPDX-SnippetEnd
             "form" => {
                 if let Some(form) = &self.core.network.contact_form {
                     match *req.method() {
@@ -686,24 +632,48 @@ impl ParseHttp for Server {
                     .with_binary_body(LOGIN_PAGE));
             }
             external => {
-                if path.next().is_none() {
-                    if !external.is_empty() {
+                let is_leaf = path.next().is_none();
+                if external.is_empty() && !is_leaf {
+                    return Err(trc::ResourceEvent::NotFound.into_err());
+                }
+                if is_leaf {
+                    if !external.is_empty() && !external.contains('.') {
                         return Ok(HttpResponse::redirect(format!("/{external}/")));
-                    } else if let Some(url) = &self.core.network.http.redirect_root {
-                        return Ok(HttpResponse::redirect(url.clone()));
                     }
-                } else if let Some(resource) = self
-                    .inner
-                    .data
-                    .applications
-                    .serve(
-                        external,
-                        req.uri()
-                            .path()
-                            .get(external.len() + 2..)
-                            .unwrap_or_default(),
-                    )
-                    .await?
+                } else {
+                    let rest = req
+                        .uri()
+                        .path()
+                        .get(external.len() + 2..)
+                        .unwrap_or_default();
+                    if matches!(external, "admin" | "account")
+                        && let Some(resource) = serve_embedded_webui(external, rest)
+                    {
+                        let response = resource.resource.into_http_response();
+                        return Ok(if !resource.no_cache {
+                            response.with_immutable_cache()
+                        } else {
+                            response.with_no_cache()
+                        });
+                    }
+                    if let Some(resource) = self.inner.data.applications.serve(external, rest).await?
+                    {
+                        let response = resource.resource.into_http_response();
+                        return Ok(if !resource.no_cache {
+                            response.with_immutable_cache()
+                        } else {
+                            response.with_no_cache()
+                        });
+                    }
+                }
+
+                if !matches!(external, "admin" | "account")
+                    && let Some(resource) = self
+                        .inner
+                        .data
+                        .applications
+                        .serve("", req.uri().path().trim_start_matches('/'))
+                        .await?
                 {
                     let response = resource.resource.into_http_response();
                     return Ok(if !resource.no_cache {
@@ -711,6 +681,40 @@ impl ParseHttp for Server {
                     } else {
                         response.with_no_cache()
                     });
+                }
+
+                if let Some(asset) = deltachat::dispatch_web_asset(req.uri().path()) {
+                    self.is_http_anonymous_request_allowed(session.remote_ip)
+                        .await?;
+                    if self
+                        .is_http_banned_path(req.uri().path(), session.remote_ip)
+                        .await?
+                    {
+                        return Err(trc::ResourceEvent::NotFound.into_err());
+                    }
+
+                    let dc_obj = self
+                        .registry()
+                        .object::<registry::schema::structs::DeltaChat>(types::id::Id::singleton())
+                        .await
+                        .map_err(|err| trc::ResourceEvent::Error.reason(err))?;
+                    let settings = match dc_obj {
+                        Some(dc) => deltachat::config::DeltaChatSettings::from(dc),
+                        None => deltachat::config::DeltaChatSettings::default(),
+                    };
+
+                    if settings.enabled {
+                        return Ok(HttpResponse::new(StatusCode::OK)
+                            .with_content_type(asset.content_type)
+                            .with_header(hyper::header::CACHE_CONTROL, asset.cache_control)
+                            .with_binary_body(asset.bytes.to_vec()));
+                    }
+                }
+
+                if is_leaf
+                    && let Some(url) = &self.core.network.http.redirect_root
+                {
+                    return Ok(HttpResponse::redirect(url.clone()));
                 }
             }
         }

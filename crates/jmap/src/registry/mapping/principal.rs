@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::registry::mapping::{ObjectResponse, ValidationResult};
@@ -20,10 +21,7 @@ use registry::{
     },
     types::EnumImpl,
 };
-use store::{
-    registry::{RegistryObjectCounter, RegistryQuery},
-    write::{BatchBuilder, RegistryClass, ValueClass, now},
-};
+use store::write::{BatchBuilder, RegistryClass, ValueClass, now};
 use trc::AddContext;
 use types::id::Id;
 
@@ -39,20 +37,6 @@ pub async fn validate_account(
     mut account: &mut Account,
     old_account: AccountUpdate<'_>,
 ) -> ValidationResult {
-    // SPDX-SnippetBegin
-    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-    // SPDX-License-Identifier: LicenseRef-SEL
-    #[cfg(feature = "enterprise")]
-    if server.core.is_enterprise_edition()
-        && matches!(old_account, AccountUpdate::Create(_))
-        && !server.can_create_account().await?
-    {
-        return Ok(Err(SetError::forbidden().with_description(format!(
-            "Enterprise licensed account limit reached: {} accounts licensed.",
-            server.licensed_accounts()
-        ))));
-    }
-    // SPDX-SnippetEnd
 
     let is_external_directory = if let Account::User(account) = account {
         server
@@ -361,75 +345,7 @@ pub(crate) async fn validate_role(
     }
 }
 
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
-#[cfg(feature = "enterprise")]
-pub async fn validate_tenant_quota(
-    server: &Server,
-    access_token: &AccessToken,
-    quota: TenantStorageQuota,
-) -> ValidationResult {
-    if let Some(tenant_id) = access_token.tenant_id() {
-        let tenant = server.tenant(tenant_id).await?;
-        if let Some(quotas) = tenant
-            .quota_objects
-            .as_ref()
-            .map(|quotas| quotas.get(quota))
-            .filter(|quota| *quota != u32::MAX)
-        {
-            let (object_type, type_filter, description) = match quota {
-                TenantStorageQuota::MaxAccounts => {
-                    (ObjectType::Account, Some(AccountType::User), "accounts")
-                }
-                TenantStorageQuota::MaxGroups => {
-                    (ObjectType::Account, Some(AccountType::Group), "groups")
-                }
-                TenantStorageQuota::MaxDomains => (ObjectType::Domain, None, "domains"),
-                TenantStorageQuota::MaxMailingLists => {
-                    (ObjectType::MailingList, None, "mailing lists")
-                }
-                TenantStorageQuota::MaxRoles => (ObjectType::Role, None, "roles"),
-                TenantStorageQuota::MaxOauthClients => {
-                    (ObjectType::OAuthClient, None, "OAuth clients")
-                }
-                TenantStorageQuota::MaxDkimKeys => (ObjectType::DkimSignature, None, "DKIM keys"),
-                TenantStorageQuota::MaxDnsServers => (ObjectType::DnsServer, None, "DNS servers"),
-                TenantStorageQuota::MaxDirectories => (ObjectType::Directory, None, "directories"),
-                TenantStorageQuota::MaxAcmeProviders => {
-                    (ObjectType::AcmeProvider, None, "ACME providers")
-                }
-                TenantStorageQuota::MaxDiskQuota => unreachable!(),
-            };
-            let query = RegistryQuery::new(object_type).with_tenant(tenant_id.into());
-            let count = if let Some(type_filter) = type_filter {
-                server
-                    .registry()
-                    .query::<Vec<Id>>(query.equal(Property::Type, type_filter.to_id()))
-                    .await?
-                    .len() as u32
-            } else {
-                server
-                    .registry()
-                    .query::<RegistryObjectCounter>(query)
-                    .await?
-                    .0 as u32
-            };
 
-            if count >= quotas {
-                return Ok(Err(SetError::over_quota().with_description(format!(
-                    "You have exceeded your quota of {} {}.",
-                    quotas, description
-                ))));
-            }
-        }
-    }
-
-    Ok(Ok(ObjectResponse::default()))
-}
-// SPDX-SnippetEnd
-
-#[cfg(not(feature = "enterprise"))]
 pub async fn validate_tenant_quota(
     _server: &Server,
     _access_token: &AccessToken,
@@ -443,20 +359,7 @@ pub async fn schedule_account_destruction(
     account_id: Id,
     account: &Account,
 ) -> trc::Result<()> {
-    // SPDX-SnippetBegin
-    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-    // SPDX-License-Identifier: LicenseRef-SEL
-    #[cfg(feature = "enterprise")]
-    let status = server
-        .core
-        .enterprise
-        .as_ref()
-        .and_then(|e| e.deleted_accounts_retention.as_ref())
-        .map(|retention| TaskStatus::at(store::write::now() as i64 + retention.as_secs() as i64))
-        .unwrap_or_else(TaskStatus::now);
-    // SPDX-SnippetEnd
 
-    #[cfg(not(feature = "enterprise"))]
     let status = TaskStatus::now();
 
     let (account_domain_id, account_name, account_type) = match account {

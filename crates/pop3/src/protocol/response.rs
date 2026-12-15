@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use super::Mechanism;
@@ -139,7 +140,7 @@ impl<'x, T: Display> Response<'x, T> {
                     "EXPIRE NEVER",
                     "UIDL",
                     "UTF8",
-                    "IMPLEMENTATION Stalwart Server",
+                    "IMPLEMENTATION MailiaM Server",
                 ] {
                     buf.extend_from_slice(capa.as_bytes());
                     buf.extend_from_slice(b"\r\n");
@@ -225,7 +226,7 @@ mod tests {
                     "EXPIRE NEVER\r\n",
                     "UIDL\r\n",
                     "UTF8\r\n",
-                    "IMPLEMENTATION Stalwart Server\r\n.\r\n"
+                    "IMPLEMENTATION MailiaM Server\r\n.\r\n"
                 ),
             ),
             (

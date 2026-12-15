@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::auth::permissions::DefaultPermissions;
@@ -53,29 +54,6 @@ impl BootstrapDefaults for Bootstrap {
 async fn insert_safe_defaults(bp: &mut Bootstrap) -> trc::Result<()> {
     let is_recovery_mode = bp.registry.is_recovery_mode();
     let is_bootstrap_mode = bp.registry.is_bootstrap_mode();
-
-    #[cfg(not(feature = "test_mode"))]
-    if bp.registry.count_object(ObjectType::Application).await? == 0 {
-        bp.registry
-            .write(RegistryWrite::insert(
-                &Application {
-                    auto_update_frequency: Duration::from_millis(30 * 24 * 60 * 60 * 1000),
-                    description: "Stalwart Web Interface".to_string(),
-                    enabled: true,
-                    #[cfg(not(feature = "dev_mode"))]
-                    resource_url:
-                        "https://github.com/stalwartlabs/webui/releases/latest/download/webui.zip"
-                            .into(),
-                    #[cfg(feature = "dev_mode")]
-                    resource_url: "file:///Users/me/code/webui/.ignore/webui.zip".into(),
-                    unpack_directory: None,
-                    oauth_client_id: None,
-                    url_prefix: Map::new(vec!["/admin".into(), "/account".into()]),
-                }
-                .into(),
-            ))
-            .await?;
-    }
 
     if is_bootstrap_mode {
         #[cfg(not(any(feature = "dev_mode", feature = "test_mode")))]
@@ -463,15 +441,85 @@ async fn insert_safe_defaults(bp: &mut Bootstrap) -> trc::Result<()> {
         .await?
         == 0
     {
-        for (protocol, name, port, tls_implicit) in [
-            (NetworkListenerProtocol::Smtp, "smtp", 25, false),
-            (NetworkListenerProtocol::Smtp, "submissions", 465, true),
-            (NetworkListenerProtocol::Imap, "imaps", 993, true),
-            (NetworkListenerProtocol::Pop3, "pop3s", 995, true),
-            (NetworkListenerProtocol::ManageSieve, "sieve", 4190, false),
-            (NetworkListenerProtocol::Http, "https", 443, true),
-            (NetworkListenerProtocol::Http, "http", 8080, false),
+        let use_tls = env_tls();
+        let (imap_name, imap_default, imap_implicit) = if use_tls {
+            ("imaps", 993, true)
+        } else {
+            ("imap", 143, false)
+        };
+        let (pop3_name, pop3_default, pop3_implicit) = if use_tls {
+            ("pop3s", 995, true)
+        } else {
+            ("pop3", 110, false)
+        };
+        for (protocol, name, env_key, default, tls_implicit) in [
+            (
+                NetworkListenerProtocol::Smtp,
+                "smtp",
+                "MAILIAM_LISTEN_SMTP",
+                25,
+                false,
+            ),
+            (
+                NetworkListenerProtocol::Smtp,
+                "submission",
+                "MAILIAM_LISTEN_SUBMISSION",
+                587,
+                false,
+            ),
+            (
+                NetworkListenerProtocol::Smtp,
+                "submissions",
+                "MAILIAM_LISTEN_SUBMISSIONS",
+                465,
+                true,
+            ),
+            (
+                NetworkListenerProtocol::Imap,
+                imap_name,
+                "MAILIAM_LISTEN_IMAP",
+                imap_default,
+                imap_implicit,
+            ),
+            (
+                NetworkListenerProtocol::Pop3,
+                pop3_name,
+                "MAILIAM_LISTEN_POP3",
+                pop3_default,
+                pop3_implicit,
+            ),
+            (
+                NetworkListenerProtocol::ManageSieve,
+                "sieve",
+                "MAILIAM_LISTEN_SIEVE",
+                4190,
+                false,
+            ),
+            (
+                NetworkListenerProtocol::Http,
+                "https",
+                "MAILIAM_LISTEN_HTTPS",
+                443,
+                true,
+            ),
+            (
+                NetworkListenerProtocol::Http,
+                "http",
+                "MAILIAM_LISTEN_HTTP",
+                80,
+                false,
+            ),
         ] {
+            let Some(port) = env_port(env_key, default) else {
+                continue;
+            };
+            let tls_implicit = match port {
+                143 | 110 | 587 | 25 | 80 => false,
+                _ => tls_implicit,
+            };
+            if tls_implicit && !use_tls {
+                continue;
+            }
             bp.registry
                 .write(RegistryWrite::insert(
                     &NetworkListener {
@@ -480,13 +528,37 @@ async fn insert_safe_defaults(bp: &mut Bootstrap) -> trc::Result<()> {
                         ]),
                         name: name.to_string(),
                         protocol,
-                        use_tls: true,
+                        use_tls,
                         tls_implicit,
                         ..Default::default()
                     }
                     .into(),
                 ))
                 .await?;
+        }
+    } else if let Ok(listeners) = bp.registry.list::<NetworkListener>().await {
+        let target_port = env_port("MAILIAM_LISTEN_HTTP", 80);
+        for listener in listeners {
+            let ports: Vec<u16> = listener.object.bind.iter().map(|a| a.0.port()).collect();
+            if let Some(repaired_port) = should_repair_http_listener(
+                &listener.object.name,
+                listener.object.protocol,
+                &ports,
+                target_port,
+            ) {
+                let mut updated = listener.object.clone();
+                updated.bind = Map::new(vec![
+                    SocketAddr::from_str(&format!("[::]:{repaired_port}")).unwrap(),
+                ]);
+                let _ = bp
+                    .registry
+                    .write(RegistryWrite::update(
+                        listener.id.id(),
+                        &updated.into(),
+                        &listener.object.into(),
+                    ))
+                    .await;
+            }
         }
     }
 
@@ -527,14 +599,44 @@ async fn insert_safe_defaults(bp: &mut Bootstrap) -> trc::Result<()> {
                 &Tracer::Log(TracerLog {
                     enable: true,
                     ansi: false,
-                    prefix: "stalwart.log".into(),
+                    prefix: "mailiam.log".into(),
                     rotate: LogRotateFrequency::Daily,
-                    path: "/var/log/stalwart".into(),
+                    path: "/var/log/mailiam".into(),
                     ..Default::default()
                 })
                 .into(),
             ))
             .await?;
+    }
+
+    {
+        use types::id::Id;
+
+        let sys_domain = bp
+            .registry
+            .object::<SystemSettings>(Id::singleton())
+            .await?
+            .map(|s| s.default_domain_id)
+            .filter(Id::is_valid);
+
+        if let Some(old) = bp.registry.get(ObjectType::DeltaChat.singleton()).await? {
+            let mut dc = DeltaChat::from(old.clone());
+            if !dc.domain_id.is_valid()
+                && let Some(domain_id) = sys_domain
+            {
+                dc.domain_id = domain_id;
+                let new_object = dc.into();
+                bp.registry
+                    .write(RegistryWrite::update(Id::singleton(), &new_object, &old))
+                    .await?;
+            }
+        } else {
+            let mut dc = delta_chat_from_env();
+            if let Some(domain_id) = sys_domain {
+                dc.domain_id = domain_id;
+            }
+            bp.registry.write(RegistryWrite::insert(&dc.into())).await?;
+        }
     }
 
     #[cfg(not(feature = "test_mode"))]
@@ -559,4 +661,163 @@ async fn insert_safe_defaults(bp: &mut Bootstrap) -> trc::Result<()> {
     }
 
     Ok(())
+}
+
+fn env_port(name: &str, default: u16) -> Option<u16> {
+    env_port_from(std::env::var(name).ok().as_deref(), default)
+}
+
+/// Unset → `Some(default)`. `0` or unparsable → `None` (skip that listener).
+fn env_port_from(raw: Option<&str>, default: u16) -> Option<u16> {
+    match raw {
+        None => Some(default),
+        Some(s) => match s.parse::<u16>() {
+            Ok(0) => None,
+            Ok(p) => Some(p),
+            Err(_) => None,
+        },
+    }
+}
+
+fn env_tls() -> bool {
+    match std::env::var("MAILIAM_TLS") {
+        Ok(raw) => matches!(raw.to_ascii_lowercase().as_str(), "1" | "true"),
+        Err(_) => true,
+    }
+}
+
+fn should_repair_http_listener(
+    listener_name: &str,
+    protocol: NetworkListenerProtocol,
+    current_ports: &[u16],
+    target_port: Option<u16>,
+) -> Option<u16> {
+    if listener_name == "http"
+        && protocol == NetworkListenerProtocol::Http
+        && current_ports.contains(&8080)
+        && let Some(target) = target_port
+        && target != 8080
+    {
+        Some(target)
+    } else {
+        None
+    }
+}
+
+pub(crate) fn delta_chat_from_get(get: impl Fn(&str) -> Option<String>) -> DeltaChat {
+    let mut dc = DeltaChat::default();
+    dc.imap_host = env_str_from(get("MAILIAM_DC_IMAP_HOST").as_deref(), "");
+    dc.imap_port = u64::from(env_u16_from(
+        get("MAILIAM_DC_IMAP_PORT").as_deref(),
+        env_u16_from(get("MAILIAM_LISTEN_IMAP").as_deref(), 993),
+    ));
+    dc.imap_security = match get("MAILIAM_DC_IMAP_SECURITY").as_deref().map(str::trim) {
+        Some(s @ ("ssl" | "starttls" | "default" | "plain")) => s.to_string(),
+        _ => "ssl".into(),
+    };
+    dc.smtp_host = env_str_from(get("MAILIAM_DC_SMTP_HOST").as_deref(), "");
+    dc.smtp_port = u64::from(env_u16_from(
+        get("MAILIAM_DC_SMTP_PORT").as_deref(),
+        env_u16_from(get("MAILIAM_LISTEN_SUBMISSIONS").as_deref(), 465),
+    ));
+    dc.smtp_security = match get("MAILIAM_DC_SMTP_SECURITY").as_deref().map(str::trim) {
+        Some(s @ ("ssl" | "starttls" | "default" | "plain")) => s.to_string(),
+        _ => "ssl".into(),
+    };
+    dc.certificate_checks = match get("MAILIAM_DC_IC").as_deref().map(str::trim) {
+        Some(s @ ("0" | "1" | "3")) => s.to_string(),
+        _ => "3".into(),
+    };
+    dc
+}
+
+pub(crate) fn delta_chat_from_env() -> DeltaChat {
+    delta_chat_from_get(|k| std::env::var(k).ok())
+}
+
+pub(crate) fn env_u16_from(raw: Option<&str>, default: u16) -> u16 {
+    let Some(s) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return default;
+    };
+    s.parse().unwrap_or_else(|_| {
+        trc::event!(
+            Server(trc::ServerEvent::Startup),
+            Details = format!("invalid port {s:?}, using {default}")
+        );
+        default
+    })
+}
+
+pub(crate) fn env_str_from(raw: Option<&str>, default: &str) -> String {
+    match raw.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(s) => s.to_string(),
+        None => default.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn env_port_from_unset_zero_and_garbage() {
+        assert_eq!(env_port_from(None, 143), Some(143));
+        assert_eq!(env_port_from(Some("587"), 143), Some(587));
+        assert_eq!(env_port_from(Some("0"), 143), None);
+        assert_eq!(env_port_from(Some("nope"), 143), None);
+        assert_eq!(env_port_from(Some(""), 143), None);
+    }
+
+    #[test]
+    fn repair_http_listener_legacy_8080() {
+        assert_eq!(
+            should_repair_http_listener("http", NetworkListenerProtocol::Http, &[8080], Some(80)),
+            Some(80)
+        );
+        assert_eq!(
+            should_repair_http_listener("http", NetworkListenerProtocol::Http, &[8080], Some(8080)),
+            None
+        );
+        assert_eq!(
+            should_repair_http_listener("http", NetworkListenerProtocol::Http, &[80], Some(80)),
+            None
+        );
+        assert_eq!(
+            should_repair_http_listener("http", NetworkListenerProtocol::Http, &[8080], None),
+            None
+        );
+        assert_eq!(
+            should_repair_http_listener("https", NetworkListenerProtocol::Http, &[8080], Some(80)),
+            None
+        );
+        assert_eq!(
+            should_repair_http_listener("http", NetworkListenerProtocol::Smtp, &[8080], Some(80)),
+            None
+        );
+    }
+
+    #[test]
+    fn delta_chat_from_env_overlays_ports() {
+        let dc = delta_chat_from_get(|k| match k {
+            "MAILIAM_DC_IMAP_PORT" => Some("1993".into()),
+            "MAILIAM_DC_IC" => Some("1".into()),
+            "MAILIAM_DC_IMAP_HOST" => Some("mail.example.org".into()),
+            _ => None,
+        });
+        assert_eq!(dc.imap_port, 1993u64);
+        assert_eq!(dc.certificate_checks, "1");
+        assert_eq!(dc.imap_host, "mail.example.org");
+        assert_eq!(dc.smtp_port, 465u64);
+    }
+
+    #[test]
+    fn delta_chat_from_env_rejects_bad_security() {
+        let dc = delta_chat_from_get(|k| match k {
+            "MAILIAM_DC_IMAP_SECURITY" => Some("bogus".into()),
+            "MAILIAM_DC_IC" => Some("9".into()),
+            _ => None,
+        });
+        assert_eq!(dc.imap_security, "ssl");
+        assert_eq!(dc.certificate_checks, "3");
+    }
 }

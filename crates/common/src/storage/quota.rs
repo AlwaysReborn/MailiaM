@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::{
@@ -30,21 +31,7 @@ impl Server {
             .await
             .add_context(|err| err.caused_by(trc::location!()).account_id(account_id))
     }
-    // SPDX-SnippetBegin
-    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-    // SPDX-License-Identifier: LicenseRef-SEL
-    #[cfg(feature = "enterprise")]
-    pub async fn get_used_quota_tenant(&self, tenant_id: u32) -> trc::Result<i64> {
-        self.core
-            .storage
-            .data
-            .get_counter(ValueKey::from(ValueClass::TenantQuota(tenant_id)))
-            .await
-            .add_context(|err| err.caused_by(trc::location!()))
-    }
-    // SPDX-SnippetEnd
 
-    #[cfg(not(feature = "enterprise"))]
     pub async fn get_used_quota_tenant(&self, _tenant_id: u32) -> trc::Result<i64> {
         Ok(0)
     }
@@ -65,29 +52,6 @@ impl Server {
             }
         }
 
-        // SPDX-SnippetBegin
-        // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-        // SPDX-License-Identifier: LicenseRef-SEL
-
-        #[cfg(feature = "enterprise")]
-        if self.core.is_enterprise_edition()
-            && let Some(tenant_id) = account.id_tenant
-        {
-            let tenant = self.tenant(tenant_id).await.caused_by(trc::location!())?;
-
-            if tenant.quota_disk != 0 {
-                let used_quota = self.get_used_quota_tenant(tenant_id).await?.max(0) as u64;
-
-                if used_quota + item_size > tenant.quota_disk {
-                    return Err(trc::LimitEvent::TenantQuota
-                        .into_err()
-                        .ctx(trc::Key::Limit, tenant.quota_disk)
-                        .ctx(trc::Key::Size, used_quota));
-                }
-            }
-        }
-
-        // SPDX-SnippetEnd
 
         Ok(())
     }

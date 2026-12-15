@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::Server;
@@ -95,7 +96,6 @@ impl Server {
         self.registry().count_object(ObjectType::Domain).await
     }
 
-    #[cfg(not(feature = "enterprise"))]
     pub async fn logo_resource(
         &self,
         _: &str,

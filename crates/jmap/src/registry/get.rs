@@ -1,11 +1,11 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::registry::{
-    EnterpriseRegistry,
     mapping::{
         RegistryGetResponse, account::account_get, bootstrap::bootstrap_get,
         cluster::cluster_node_get, log::log_get, queued_message::queued_message_get,
@@ -58,8 +58,6 @@ impl RegistryGet for Server {
                 "can be accessed until the bootstrap process is complete.",
             )));
         }
-        self.assert_enterprise_object(object_type)?;
-
         let object_flags = object_type.flags();
         let is_tenant_filtered =
             (object_flags & OBJ_FILTER_TENANT) != 0 && access_token.tenant_id().is_some();
@@ -184,6 +182,7 @@ impl RegistryGet for Server {
             | ObjectType::TracingStore
             | ObjectType::WebDav
             | ObjectType::WebHook
+            | ObjectType::DeltaChat
             | ObjectType::Account
             | ObjectType::DsnReportSettings
             | ObjectType::MailingList
@@ -349,24 +348,6 @@ impl RegistryGet for Server {
             | ObjectType::DmarcInternalReport
             | ObjectType::TlsInternalReport => report_get(get).await.map(|get| get.into_response()),
 
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-            #[cfg(feature = "enterprise")]
-            ObjectType::ArchivedItem => {
-                crate::registry::mapping::archived_item::archived_item_get(get)
-                    .await
-                    .map(|get| get.into_response())
-            }
-            #[cfg(feature = "enterprise")]
-            ObjectType::Metric => crate::registry::mapping::telemetry::metric_get(get)
-                .await
-                .map(|get| get.into_response()),
-            #[cfg(feature = "enterprise")]
-            ObjectType::Trace => crate::registry::mapping::telemetry::trace_get(get)
-                .await
-                .map(|get| get.into_response()),
-            // SPDX-SnippetEnd
             ObjectType::SpamTrainingSample => {
                 spam_sample_get(get).await.map(|get| get.into_response())
             }
@@ -377,7 +358,6 @@ impl RegistryGet for Server {
             | ObjectType::AccountPassword
             | ObjectType::AppPassword => account_get(get).await.map(|get| get.into_response()),
             ObjectType::Action => Ok(get.not_found_any().into_response()),
-            #[cfg(not(feature = "enterprise"))]
             _ => Ok(get.not_found_any().into_response()),
         }
     }

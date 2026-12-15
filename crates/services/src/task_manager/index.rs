@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::task_manager::{Task, TaskDetails, TaskFailureType, TaskResult, deferred_retry_time};
@@ -11,7 +12,6 @@ use groupware::{cache::GroupwareCache, calendar::CalendarEvent, contact::Contact
 use registry::{
     schema::{
         enums::IndexDocumentType,
-        prelude::{ObjectType, Property},
         structs::{TaskIndexDocument, TaskIndexTrace, TaskStatus},
     },
     types::EnumImpl,
@@ -29,7 +29,6 @@ use store::{
 };
 use trc::{AddContext, TaskManagerEvent};
 use types::{
-    blob_hash::BlobHash,
     collection::{Collection, SyncCollection},
     field::EmailField,
 };
@@ -547,30 +546,7 @@ async fn build_contact_document(
     }
 }
 
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
 
-#[cfg(feature = "enterprise")]
-async fn build_tracing_span_document(
-    server: &Server,
-    span_id: u64,
-) -> trc::Result<Option<IndexDocument>> {
-    use common::telemetry::tracers::store::build_span_document;
-    use registry::schema::structs::Trace;
-
-    server
-        .tracing_store()
-        .get_value::<Trace>(ValueKey::from(ValueClass::Telemetry(TelemetryClass::Span(
-            span_id,
-        ))))
-        .await
-        .map(|trace| trace.map(|trace| build_span_document(span_id, trace)))
-}
-
-// SPDX-SnippetEnd
-
-#[cfg(not(feature = "enterprise"))]
 async fn build_tracing_span_document(_: &Server, _: u64) -> trc::Result<Option<IndexDocument>> {
     Ok(None)
 }
@@ -601,101 +577,6 @@ async fn delete_email_metadata(
                 .caused_by(trc::location!())?;
             metadata.unindex(batch);
 
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-
-            // Hold blob for undeletion
-            #[cfg(feature = "enterprise")]
-            {
-                use email::message::metadata::ArchivedMetadataHeaderName;
-
-                if let Some(undelete_retention) = server
-                    .core
-                    .enterprise
-                    .as_ref()
-                    .and_then(|e| e.deleted_items_retention.as_ref())
-                {
-                    use email::message::metadata::MESSAGE_RECEIVED_MASK;
-                    use registry::{
-                        schema::structs::{ArchivedEmail, ArchivedItem},
-                        types::{ObjectImpl, datetime::UTCDateTime, id::ObjectId},
-                    };
-                    use store::{
-                        SerializeInfallible,
-                        write::{BlobLink, BlobOp, RegistryClass, now},
-                    };
-                    use types::blob::BlobId;
-
-                    let root_part = metadata.root_part();
-                    let from: Option<String> = root_part.headers.iter().find_map(|h| {
-                        if let ArchivedMetadataHeaderName::From = &h.name {
-                            h.value.as_single_address().and_then(|addr| {
-                                match (addr.address.as_ref(), addr.name.as_ref()) {
-                                    (Some(address), Some(name)) => {
-                                        Some(format!("{} <{}>", name, address))
-                                    }
-                                    (Some(address), None) => Some(address.as_ref().into()),
-                                    (None, Some(name)) => Some(name.as_ref().into()),
-                                    (None, None) => None,
-                                }
-                            })
-                        } else {
-                            None
-                        }
-                    });
-                    let subject: Option<String> = root_part.headers.iter().rev().find_map(|h| {
-                        if let ArchivedMetadataHeaderName::Subject = &h.name {
-                            h.value.as_text().map(Into::into)
-                        } else {
-                            None
-                        }
-                    });
-                    let now = now();
-                    let until = now + undelete_retention.as_secs();
-                    let blob_hash = BlobHash::from(&metadata.blob_hash);
-
-                    let item = ArchivedItem::Email(ArchivedEmail {
-                        account_id: account_id.into(),
-                        blob_id: BlobId::new(blob_hash.clone(), Default::default()),
-                        archived_until: UTCDateTime::from_timestamp(until as i64),
-                        archived_at: UTCDateTime::now(),
-                        from: from.unwrap_or_default(),
-                        received_at: UTCDateTime::from_timestamp(
-                            (metadata.rcvd_attach.to_native() & MESSAGE_RECEIVED_MASK) as i64,
-                        ),
-                        subject: subject.unwrap_or_default(),
-                        size: root_part.offset_end.to_native() as u64,
-                    })
-                    .to_pickled_vec();
-                    let object_id = ObjectType::ArchivedItem.to_id();
-                    let item_id = server.inner.data.registry_id_gen.generate();
-
-                    batch
-                        .set(
-                            BlobOp::Link {
-                                hash: blob_hash,
-                                to: BlobLink::Temporary { until },
-                            },
-                            ObjectId::new(ObjectType::ArchivedItem, item_id.into()).serialize(),
-                        )
-                        .set(
-                            ValueClass::Registry(RegistryClass::Index {
-                                index_id: Property::AccountId.to_id(),
-                                object_id,
-                                item_id,
-                                key: (account_id as u64).serialize(),
-                            }),
-                            vec![],
-                        )
-                        .set(
-                            ValueClass::Registry(RegistryClass::Item { object_id, item_id }),
-                            item,
-                        );
-                }
-            }
-
-            // SPDX-SnippetEnd
         }
         None => {
             trc::event!(

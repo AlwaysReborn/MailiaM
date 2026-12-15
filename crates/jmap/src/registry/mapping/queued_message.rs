@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::{
@@ -22,7 +23,7 @@ use registry::{
     jmap::{IntoValue, JsonPointerPatch, RegistryJsonPatch},
     schema::{
         enums::{DeliveryErrorType, MessageFlag, RecipientFlag},
-        prelude::{ObjectType, Property},
+        prelude::Property,
         structs::{
             DeliveryError, QueueExpiry, QueueExpiryAttempts, QueueExpiryTtl, QueuedMessage,
             QueuedRecipient, RecipientStatus, ServerResponse,
@@ -40,7 +41,7 @@ use std::str::FromStr;
 use store::{
     Deserialize, IterateParams, U64_LEN, ValueKey,
     ahash::AHashSet,
-    registry::{RegistryFilterOp, RegistryQuery},
+    registry::RegistryFilterOp,
     write::{AlignedBytes, Archive, QueueClass, ValueClass, key::DeserializeBigEndian, now},
 };
 use trc::AddContext;
@@ -565,29 +566,7 @@ pub(crate) async fn queued_message_query(
     }
 }
 
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
-#[cfg(feature = "enterprise")]
-async fn tenant_domains(server: &Server, tenant_id: u32) -> trc::Result<AHashSet<String>> {
-    let domain_ids = server
-        .registry()
-        .query::<Vec<Id>>(RegistryQuery::new(ObjectType::Domain).with_tenant(tenant_id.into()))
-        .await?;
 
-    let mut domains = AHashSet::with_capacity(domain_ids.len());
-
-    for domain_id in domain_ids {
-        if let Some(domain) = server.domain_by_id(domain_id.document_id()).await? {
-            domains.extend(domain.names.iter().map(|name| name.to_string()));
-        }
-    }
-
-    Ok(domains)
-}
-// SPDX-SnippetEnd
-
-#[cfg(not(feature = "enterprise"))]
 async fn tenant_domains(_server: &Server, _tenant_id: u32) -> trc::Result<AHashSet<String>> {
     Ok(AHashSet::new())
 }

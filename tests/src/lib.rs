@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 #[cfg(test)]
@@ -24,15 +25,11 @@ pub mod imap;
 #[cfg(test)]
 pub mod jmap;
 #[cfg(test)]
-pub mod scim;
-#[cfg(test)]
 pub mod smtp;
 #[cfg(test)]
 pub mod store;
 #[cfg(test)]
 pub mod system;
-#[cfg(test)]
-pub mod telemetry;
 #[cfg(test)]
 pub mod utils;
 #[cfg(test)]

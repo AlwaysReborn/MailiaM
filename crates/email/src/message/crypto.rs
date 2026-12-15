@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use aes::cipher::{BlockModeEncrypt, KeyIvInit, block_padding::Pkcs7};
@@ -110,7 +111,7 @@ impl EncryptMessage for Message<'_> {
             outer_message.extend_from_slice(
                 concat!(
                     "\"\r\n\r\n",
-                    "OpenPGP/MIME message (Automatically encrypted by Stalwart)\r\n\r\n",
+                    "OpenPGP/MIME message (Automatically encrypted by MailiaM)\r\n\r\n",
                     "--"
                 )
                 .as_bytes(),

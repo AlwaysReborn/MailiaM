@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use base64::{Engine, engine::general_purpose};
@@ -145,7 +146,7 @@ pub fn build_http_client(
     allow_invalid_certs: bool,
 ) -> Result<Client, String> {
     let mut headers = build_http_headers(raw_headers, username, password, token, content_type)?;
-    headers.insert(USER_AGENT, "Stalwart/1.0.0".parse().unwrap());
+    headers.insert(USER_AGENT, "MailiaM/1.0.0".parse().unwrap());
 
     match http_client_builder(allow_invalid_certs)
         .connect_timeout(timeout)

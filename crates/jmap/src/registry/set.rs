@@ -1,11 +1,11 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::registry::{
-    EnterpriseRegistry,
     mapping::{
         ObjectResponse, RegistrySetResponse,
         account::account_set,
@@ -106,8 +106,6 @@ impl RegistrySet for Server {
                 "can be modified until the bootstrap process is complete.",
             )));
         }
-        self.assert_enterprise_object(object_type)?;
-
         let object_flags = object_type.flags();
         let is_singleton = (object_flags & OBJ_SINGLETON) != 0;
         let has_account_id = (object_flags & OBJ_FILTER_ACCOUNT) != 0;
@@ -257,6 +255,7 @@ impl RegistrySet for Server {
             | ObjectType::StoreLookup
             | ObjectType::Tracer
             | ObjectType::WebHook
+            | ObjectType::DeltaChat
             | ObjectType::PublicKey
             | ObjectType::DkimSignature
             | ObjectType::MaskedEmail
@@ -437,20 +436,6 @@ impl RegistrySet for Server {
                         ObjectInner::Role(role) => {
                             validate_role(self, access_token, role, modification.as_role()).await?
                         }
-                        // SPDX-SnippetBegin
-                        // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                        // SPDX-License-Identifier: LicenseRef-SEL
-                        #[cfg(feature = "enterprise")]
-                        ObjectInner::MaskedEmail(masked_email) => {
-                            crate::registry::mapping::masked_email::validate_masked_email(
-                                &set,
-                                masked_email,
-                                is_create,
-                                unpatched_properties,
-                            )
-                            .await?
-                        }
-                        // SPDX-SnippetEnd
                         ObjectInner::PublicKey(key) => {
                             validate_public_key(&set, key, modification.as_public_key()).await?
                         }
@@ -744,14 +729,6 @@ impl RegistrySet for Server {
             | ObjectType::DmarcInternalReport
             | ObjectType::TlsInternalReport => report_set(set).await.map(|set| set.into_response()),
 
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-            #[cfg(feature = "enterprise")]
-            ObjectType::ArchivedItem => super::mapping::archived_item::archived_item_set(set)
-                .await
-                .map(|set| set.into_response()),
-            // SPDX-SnippetEnd
             ObjectType::SpamTrainingSample => {
                 spam_sample_set(set).await.map(|set| set.into_response())
             }
@@ -783,7 +760,6 @@ impl RegistrySet for Server {
                 set.fail_all_destroy("Telemetry objects cannot be deleted");
                 Ok(set.into_response())
             }
-            #[cfg(not(feature = "enterprise"))]
             _ => {
                 set.fail_all_create("Enterprise objects cannot be created");
                 set.fail_all_update("Enterprise objects cannot be modified");

@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use common::manager::application::Resource;
@@ -195,7 +196,7 @@ impl HttpResponse {
             .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
             .header(
                 header::ACCESS_CONTROL_ALLOW_HEADERS,
-                "Authorization, Content-Type, Accept, X-Requested-With",
+                "Authorization, Content-Type, Accept, X-Requested-With, Idempotency-Key",
             )
             .header(
                 header::ACCESS_CONTROL_ALLOW_METHODS,

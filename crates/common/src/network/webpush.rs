@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use ahash::AHashMap;
@@ -338,16 +339,16 @@ B4yDfR2rGOd2H6Kv3fQNHPj9Nu5Tks8QYMLzrX8ONCNoFnNUQl9S0r0QS6phVqD0
     #[test]
     fn contact_is_normalized_to_a_uri() {
         for (input, expected) in [
-            ("hello@stalw.art", Some("mailto:hello@stalw.art")),
-            ("  hello@stalw.art  ", Some("mailto:hello@stalw.art")),
-            ("mailto:hello@stalw.art", Some("mailto:hello@stalw.art")),
-            ("MAILTO:hello@stalw.art", Some("MAILTO:hello@stalw.art")),
+            ("hello@example.com", Some("mailto:hello@example.com")),
+            ("  hello@example.com  ", Some("mailto:hello@example.com")),
+            ("mailto:hello@example.com", Some("mailto:hello@example.com")),
+            ("MAILTO:hello@example.com", Some("MAILTO:hello@example.com")),
             (
-                "https://stalw.art/contact",
-                Some("https://stalw.art/contact"),
+                "https://example.com/contact",
+                Some("https://example.com/contact"),
             ),
-            ("stalw.art", None),
-            ("http://stalw.art", None),
+            ("example.com", None),
+            ("http://example.com", None),
             ("tel:+123456789", None),
             ("", None),
         ] {

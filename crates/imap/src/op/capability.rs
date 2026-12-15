@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use std::time::Instant;
@@ -68,8 +69,8 @@ impl<T: SessionStream> Session<T> {
                 .with_tag(request.tag)
                 .serialize(
                     concat!(
-                        "* ID (\"name\" \"Stalwart\" \"version\" \"1.0.0\" \"vendor\" \"Stalwart Labs LLC\" ",
-                        "\"support-url\" \"https://stalw.art\")\r\n"
+                        "* ID (\"name\" \"MailiaM\" \"version\" \"1.0.0\" \"vendor\" \"MailiaM Labs LLC\" ",
+                        "\"support-url\" \"https://mailiam.top\")\r\n"
                     )
                     .as_bytes()
                     .to_vec(),

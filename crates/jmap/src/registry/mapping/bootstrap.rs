@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::registry::{
@@ -206,7 +207,7 @@ pub(crate) async fn bootstrap_set(
                         .with_description(concat!(
                             "The selected data store contains information from an older version. ",
                             "Please follow the upgrade instructions at ",
-                            "https://github.com/stalwartlabs/stalwart/blob/main/UPGRADING/v0_16.md"
+                            "https://github.com/AlwaysReborn/MailiaM/blob/main/UPGRADING/v0_16.md"
                         )),
                 );
                 break;
@@ -656,9 +657,9 @@ fn map_dns_server(dns_server: &DnsServerBootstrap) -> Option<registry::schema::s
 // FreeBSD keeps variable application data under /var/db (hier(7))
 // rather than FHS /var/lib.
 const DEFAULT_DATA_PATH: &str = if cfg!(target_os = "freebsd") {
-    "/var/db/stalwart/"
+    "/var/db/mailiam/"
 } else {
-    "/var/lib/stalwart/"
+    "/var/lib/mailiam/"
 };
 
 fn build_default_bootstrap(server: &Server) -> Bootstrap {
@@ -677,8 +678,8 @@ fn build_default_bootstrap(server: &Server) -> Bootstrap {
         in_memory_store: InMemoryStore::Default,
         directory: DirectoryBootstrap::Internal,
         tracer: Tracer::Log(TracerLog {
-            path: "/var/log/stalwart/".to_string(),
-            prefix: "stalwart".to_string(),
+            path: "/var/log/mailiam/".to_string(),
+            prefix: "mailiam.log".to_string(),
             ansi: true,
             enable: true,
             ..Default::default()

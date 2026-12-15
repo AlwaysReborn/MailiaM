@@ -1,25 +1,13 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-use crate::utils::{
-    dns::DnsCache,
-    http_server::{HttpMessage, spawn_mock_http_server},
-    server::TestServerBuilder,
-};
+use crate::utils::{dns::DnsCache, server::TestServerBuilder};
 use ahash::AHashSet;
-use common::{
-    Server,
-    auth::{AccountCache, AccountInfo},
-    config::mailstore::spamfilter::SpamFilterAction,
-    enterprise::llm::{
-        ChatCompletionChoice, ChatCompletionRequest, ChatCompletionResponse, Message,
-    },
-};
-use http_proto::{JsonResponse, ToHttpResponse};
-use hyper::Method;
+use common::{Server, auth::{AccountCache, AccountInfo}, config::mailstore::spamfilter::SpamFilterAction};
 use mail_auth::{
     ArcOutput, DkimOutput, DkimResult, DmarcResult, DnssecStatus, IprevOutput, IprevResult, MX,
     SpfOutput, SpfResult, dkim::Signature, dmarc::Policy,
@@ -27,14 +15,13 @@ use mail_auth::{
 use mail_parser::MessageParser;
 use registry::{
     schema::{
-        enums::{AiModelType, TaskSpamFilterMaintenanceType},
+        enums::TaskSpamFilterMaintenanceType,
         prelude::{ObjectType, Property},
         structs::{
-            self, AiModel, MemoryLookupKey, SpamLlm, SpamLlmProperties, SpamSettings, Task,
-            TaskSpamFilterMaintenance, TaskStatus,
+            self, MemoryLookupKey, SpamSettings, Task, TaskSpamFilterMaintenance, TaskStatus,
         },
     },
-    types::{float::Float, map::Map},
+    types::float::Float,
 };
 use serde_json::json;
 use smtp::core::SessionAddress;
@@ -46,7 +33,7 @@ use spam_filter::{
         dmarc::SpamFilterAnalyzeDmarc, domain::SpamFilterAnalyzeDomain,
         ehlo::SpamFilterAnalyzeEhlo, from::SpamFilterAnalyzeFrom,
         headers::SpamFilterAnalyzeHeaders, html::SpamFilterAnalyzeHtml, init::SpamFilterInit,
-        ip::SpamFilterAnalyzeIp, llm::SpamFilterAnalyzeLlm, messageid::SpamFilterAnalyzeMid,
+        ip::SpamFilterAnalyzeIp, messageid::SpamFilterAnalyzeMid,
         mime::SpamFilterAnalyzeMime, pyzor::SpamFilterAnalyzePyzor,
         received::SpamFilterAnalyzeReceived, recipient::SpamFilterAnalyzeRecipient,
         replyto::SpamFilterAnalyzeReplyTo, rules::SpamFilterAnalyzeRules,
@@ -92,39 +79,6 @@ async fn antispam() {
             min_spam_samples: 10,
             ..Default::default()
         })
-        .await;
-    let model_id = admin
-        .registry_create_object(AiModel {
-            model_type: AiModelType::Chat,
-            allow_invalid_certs: true,
-            model: "gpt-dummy".to_string(),
-            name: "dummy".to_string(),
-            url: "https://127.0.0.1:9090/v1/chat/completions".to_string(),
-            ..Default::default()
-        })
-        .await;
-    admin
-        .registry_create_object(SpamLlm::Enable(SpamLlmProperties {
-            categories: Map::new(vec![
-                "Unsolicited".to_string(),
-                "Commercial".to_string(),
-                "Harmful".to_string(),
-                "Legitimate".to_string(),
-            ]),
-            confidence: Map::new(vec![
-                "High".to_string(),
-                "Medium".to_string(),
-                "Low".to_string(),
-            ]),
-            model_id,
-            prompt: "You are an AI assistant specialized in analyzing email content to detect spam"
-                .to_string(),
-            response_pos_category: 0,
-            response_pos_confidence: 1.into(),
-            response_pos_explanation: 2.into(),
-            separator: ",".to_string(),
-            ..Default::default()
-        }))
         .await;
     admin
         .registry_create_object(MemoryLookupKey {
@@ -225,38 +179,6 @@ async fn antispam() {
         );
     }
 
-    // Spawn mock OpenAI server
-    let _tx = spawn_mock_http_server(
-        &test,
-        Arc::new(|req: HttpMessage| {
-            assert_eq!(req.uri.path(), "/v1/chat/completions");
-            assert_eq!(req.method, Method::POST);
-            let req = serde_json::from_slice::<ChatCompletionRequest>(req.body.as_ref().unwrap())
-                .unwrap();
-            assert_eq!(req.model, "gpt-dummy");
-            let message = &req.messages[0].content;
-            assert!(message.contains("You are an AI assistant specialized in analyzing email"));
-
-            JsonResponse::new(&ChatCompletionResponse {
-                created: 0,
-                object: String::new(),
-                id: String::new(),
-                model: req.model,
-                choices: vec![ChatCompletionChoice {
-                    index: 0,
-                    finish_reason: "stop".to_string(),
-                    message: Message {
-                        role: "assistant".to_string(),
-                        content: message.split_once("Subject: ").unwrap().1.to_string(),
-                    },
-                }],
-            })
-            .into_http_response()
-        }),
-        9090,
-    )
-    .await;
-
     // Run tests
     let base_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("resources")
@@ -287,7 +209,6 @@ async fn antispam() {
         "classifier_features",
         "classifier",
         "pyzor",
-        "llm",
     ] {
         if filter_test
             .as_ref()
@@ -662,9 +583,6 @@ async fn antispam() {
                 }
                 "pyzor" => {
                     server.spam_filter_analyze_pyzor(&mut spam_ctx).await;
-                }
-                "llm" => {
-                    server.spam_filter_analyze_llm(&mut spam_ctx).await;
                 }
                 _ => panic!("Invalid test {test_name:?}"),
             }

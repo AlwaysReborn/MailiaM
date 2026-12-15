@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use super::ErrorType;
@@ -24,7 +25,7 @@ use directory::core::secret::{hash_secret, verify_secret_hash};
 use http_proto::{request::fetch_body, *};
 use hyper::StatusCode;
 use registry::schema::{
-    enums::{PasswordHashAlgorithm, Permission},
+    enums::Permission,
     prelude::{ObjectType, Property, UTCDateTime},
     structs::OAuthClient,
 };
@@ -158,7 +159,7 @@ impl ClientRegistrationHandler for Server {
             .map(char::from)
             .collect::<String>();
         let secret_hash = hash_secret(
-            PasswordHashAlgorithm::Argon2id,
+            self.core.network.security.password_hash_algorithm,
             client_secret.clone().into_bytes(),
         )
         .await

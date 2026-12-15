@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use super::backup::MAGIC_MARKER;
@@ -52,9 +53,9 @@ impl Core {
         if !conflicts.is_empty() {
             eprintln!(
                 "Cannot import: the target database already contains data in the key ranges being \
-                 imported. This usually means Stalwart was started before the import ran, which \
+                 imported. This usually means MailiaM was started before the import ran, which \
                  can create duplicate entries. Import into a fresh, empty database and do not \
-                 start Stalwart before importing. Conflicting dumps:"
+                 start MailiaM before importing. Conflicting dumps:"
             );
             for path in conflicts {
                 eprintln!("  {}", path.display());

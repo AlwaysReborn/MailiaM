@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::{
@@ -263,61 +264,7 @@ pub(crate) async fn task_set(
 
         let due = task.due_timestamp();
 
-        // SPDX-SnippetBegin
-        // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-        // SPDX-License-Identifier: LicenseRef-SEL
-        #[cfg(feature = "enterprise")]
-        if let Task::DestroyAccount(task) = task {
-            use crate::registry::set::map_write_error;
-            use registry::schema::{
-                enums::AccountType,
-                structs::{Account, GroupAccount, UserAccount},
-            };
-            use store::registry::write::{RegistryWrite, RegistryWriteResult};
 
-            if !set.server.is_enterprise_edition() {
-                set.response.not_destroyed.append(
-                    id,
-                    SetError::forbidden().with_description(
-                        "Account recovery is not supported in this deployment".to_string(),
-                    ),
-                );
-                continue;
-            }
-
-            let object = match task.account_type {
-                AccountType::User => Account::User(UserAccount {
-                    name: task.account_name,
-                    domain_id: task.account_domain_id,
-                    ..Default::default()
-                }),
-                AccountType::Group => Account::Group(GroupAccount {
-                    name: task.account_name,
-                    domain_id: task.account_domain_id,
-                    ..Default::default()
-                }),
-            }
-            .into();
-
-            match set
-                .server
-                .registry()
-                .write(RegistryWrite::insert_with_id(task.account_id, &object))
-                .await?
-            {
-                RegistryWriteResult::Success(_) => {}
-                err => {
-                    set.response.not_destroyed.append(
-                        id,
-                        map_write_error(err).with_description("Account recovery failed"),
-                    );
-                    continue;
-                }
-            }
-        }
-        // SPDX-SnippetEnd
-
-        #[cfg(not(feature = "enterprise"))]
         if let Task::DestroyAccount(_) = task {
             set.response.not_destroyed.append(
                 id,

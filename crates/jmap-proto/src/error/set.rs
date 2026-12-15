@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use jmap_tools::{Key, Property};
@@ -113,7 +114,7 @@ pub enum SetErrorType {
     CalendarHasEvent,
     #[serde(rename = "noSupportedScheduleMethods")]
     NoSupportedScheduleMethods,
-    // Stalwart registry errors
+    // MailiaM registry errors
     #[serde(rename = "objectIsLinked")]
     ObjectIsLinked,
     #[serde(rename = "invalidForeignKey")]

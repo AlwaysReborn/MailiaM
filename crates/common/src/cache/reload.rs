@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::{
@@ -130,13 +131,6 @@ impl Server {
 
                             // Update tracers
 
-                            // SPDX-SnippetBegin
-                            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                            // SPDX-License-Identifier: LicenseRef-SEL
-                            #[cfg(feature = "enterprise")]
-                            tracers.update(self.inner.shared_core.load().is_enterprise_edition());
-                            // SPDX-SnippetEnd
-                            #[cfg(not(feature = "enterprise"))]
                             tracers.update(false);
 
                             // Reload queue settings

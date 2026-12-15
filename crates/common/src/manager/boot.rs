@@ -1,14 +1,18 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use super::{backup::BackupParams, console::store_console};
 use crate::{
     BuildServer, Caches, Core, Data, IPC_CHANNEL_BUFFER, Inner, Ipc,
     config::{
-        network::AsnGeoLookupConfig, server::Listeners, storage::Storage, telemetry::Telemetry,
+        network::AsnGeoLookupConfig,
+        server::{Listeners, listener::recovery_http_port},
+        storage::Storage,
+        telemetry::Telemetry,
     },
     ipc::{BroadcastEvent, PushEvent, QueueEvent, ReportingEvent, TrainTaskController},
     manager::defaults::BootstrapDefaults,
@@ -38,11 +42,11 @@ pub struct IpcReceivers {
 }
 
 const HELP: &str = concat!(
-    "Stalwart Server v",
-    env!("CARGO_PKG_VERSION"),
+    "MailiaM Server v",
+    env!("MAILIAM_VERSION"),
     r#"
 
-Usage: stalwart [OPTIONS]
+Usage: mailiam [OPTIONS]
 
 Options:
   -c, --config <PATH>              Start server with the specified configuration file
@@ -87,7 +91,7 @@ impl BootManager {
                         std::process::exit(0);
                     }
                     ("version" | "V", _) => {
-                        println!("{}", env!("CARGO_PKG_VERSION"));
+                        println!("{}", env!("MAILIAM_VERSION"));
                         std::process::exit(0);
                     }
                     ("config" | "c", Some(value)) => {
@@ -155,36 +159,32 @@ impl BootManager {
 
                 // Enable telemetry
 
-                // SPDX-SnippetBegin
-                // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                // SPDX-License-Identifier: LicenseRef-SEL
-                #[cfg(feature = "enterprise")]
-                telemetry.enable(core.is_enterprise_edition());
-                // SPDX-SnippetEnd
 
-                #[cfg(not(feature = "enterprise"))]
                 telemetry.enable(false);
 
                 if bootstrap.registry.is_bootstrap_mode() {
+                    let port = recovery_http_port();
                     trc::event!(
                         Server(trc::ServerEvent::BootstrapMode),
                         Hostname = bootstrap.registry.local_hostname().to_string(),
-                        Details =
-                            "No configuration file was found. Port 8080 is open for initial setup.",
-                        Version = env!("CARGO_PKG_VERSION"),
+                        Details = format!(
+                            "No configuration file was found. Port {port} is open for initial setup."
+                        ),
+                        Version = env!("MAILIAM_VERSION"),
                     );
                 } else if bootstrap.registry.is_recovery_mode() {
+                    let port = recovery_http_port();
                     trc::event!(
                         Server(trc::ServerEvent::RecoveryMode),
-                        Details = "Port 8080 is open for troubleshooting and recovery.",
+                        Details = format!("Port {port} is open for troubleshooting and recovery."),
                         Hostname = bootstrap.registry.local_hostname().to_string(),
-                        Version = env!("CARGO_PKG_VERSION"),
+                        Version = env!("MAILIAM_VERSION"),
                     );
                 } else {
                     trc::event!(
                         Server(trc::ServerEvent::Startup),
                         Hostname = bootstrap.registry.local_hostname().to_string(),
-                        Version = env!("CARGO_PKG_VERSION"),
+                        Version = env!("MAILIAM_VERSION"),
                     );
                 }
 

@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use crate::{jmap::RegistryValue, schema::prelude::Property, types::EnumImpl};
@@ -40,6 +41,7 @@ impl jmap_tools::Element for RegistryValue {
                 | Property::DnsServerId
                 | Property::DirectoryId
                 | Property::DomainId
+                | Property::AllowedDomains
                 | Property::AccountId
                 | Property::DefaultDomainId
                 | Property::DefaultCertificateId

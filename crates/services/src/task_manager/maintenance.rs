@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use std::time::Instant;
@@ -227,43 +228,6 @@ async fn store_maintenance(
                 .await
                 .caused_by(trc::location!())?;
 
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-            #[cfg(feature = "enterprise")]
-            {
-                use common::telemetry::metrics::store::MetricsStore;
-                use common::telemetry::tracers::store::TracingStore;
-
-                if let Some(trace_retention) = server
-                    .core
-                    .enterprise
-                    .as_ref()
-                    .and_then(|e| e.trace_retention)
-                    && server.tracing_store().is_active()
-                {
-                    server
-                        .tracing_store()
-                        .purge_spans(trace_retention, server.search_store().into())
-                        .await
-                        .caused_by(trc::location!())?;
-                }
-
-                if let Some(metrics_retention) = server
-                    .core
-                    .enterprise
-                    .as_ref()
-                    .and_then(|e| e.metrics_retention)
-                    && server.metrics_store().is_active()
-                {
-                    server
-                        .metrics_store()
-                        .purge_metrics(metrics_retention)
-                        .await
-                        .caused_by(trc::location!())?;
-                }
-            }
-            // SPDX-SnippetEnd
 
             trc::event!(
                 Store(StoreEvent::DataStorePurged),
@@ -366,45 +330,6 @@ async fn store_maintenance(
             }
         }
         TaskStoreMaintenanceType::ResetTenantQuotas => {
-            // SPDX-SnippetBegin
-            // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-            // SPDX-License-Identifier: LicenseRef-SEL
-            #[cfg(feature = "enterprise")]
-            {
-                let mut batch = BatchBuilder::new();
-                let now = now() as i64;
-
-                for tenant_id in server
-                    .registry()
-                    .query::<RoaringBitmap>(RegistryQuery::new(ObjectType::Tenant))
-                    .await?
-                {
-                    #[cfg(feature = "test_mode")]
-                    let status = TaskStatus::at(now);
-
-                    #[cfg(not(feature = "test_mode"))]
-                    let status =
-                        TaskStatus::at(now + rand::RngExt::random_range(&mut rand::rng(), 0..=300));
-
-                    batch.schedule_task(Task::TenantMaintenance(TaskTenantMaintenance {
-                        tenant_id: tenant_id.into(),
-                        maintenance_type: TaskTenantMaintenanceType::RecalculateQuota,
-                        status,
-                    }));
-
-                    if batch.is_large_batch() {
-                        server.core.storage.data.write(batch.build_all()).await?;
-                        server.notify_task_queue();
-                        batch = BatchBuilder::new();
-                    }
-                }
-
-                if !batch.is_empty() {
-                    server.core.storage.data.write(batch.build_all()).await?;
-                    server.notify_task_queue();
-                }
-            }
-            // SPDX-SnippetEnd
         }
     }
 
@@ -507,39 +432,7 @@ async fn recalculate_quota(server: &Server, account_id: u32) -> trc::Result<()> 
         .map(|_| ())
 }
 
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
-#[cfg(feature = "enterprise")]
-async fn recalculate_tenant_quota(server: &Server, tenant_id: u32) -> trc::Result<()> {
-    let mut quota = 0;
-    for account_id in server
-        .registry()
-        .query::<RoaringBitmap>(
-            RegistryQuery::new(ObjectType::Account).with_tenant(tenant_id.into()),
-        )
-        .await?
-    {
-        quota += server
-            .get_used_quota_account(account_id)
-            .await
-            .caused_by(trc::location!())?;
-    }
 
-    let mut batch = BatchBuilder::new();
-    batch
-        .clear(ValueClass::TenantQuota(tenant_id))
-        .add(ValueClass::TenantQuota(tenant_id), quota);
-    server
-        .store()
-        .write(batch.build_all())
-        .await
-        .caused_by(trc::location!())
-        .map(|_| ())
-}
-// SPDX-SnippetEnd
-
-#[cfg(not(feature = "enterprise"))]
 async fn recalculate_tenant_quota(_server: &Server, _tenant_id: u32) -> trc::Result<()> {
     Ok(())
 }

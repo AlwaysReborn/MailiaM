@@ -1,15 +1,10 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-// SPDX-SnippetBegin
-// SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-// SPDX-License-Identifier: LicenseRef-SEL
-#[cfg(feature = "enterprise")]
-pub mod telemetry;
-// SPDX-SnippetEnd
 pub mod diagnose;
 
 use crate::{
@@ -69,6 +64,49 @@ impl ManagementApi for Server {
         let path = req.uri().path().split('/').skip(2).collect::<Vec<_>>();
 
         match path.first().copied().unwrap_or_default() {
+            "v1" => {
+                self.is_http_anonymous_request_allowed(session.remote_ip)
+                    .await?;
+
+                let dc_obj = self
+                    .registry()
+                    .object::<registry::schema::structs::DeltaChat>(types::id::Id::singleton())
+                    .await
+                    .map_err(|err| trc::ResourceEvent::Error.reason(err))?;
+                let settings = match dc_obj {
+                    Some(dc) => deltachat::config::DeltaChatSettings::from(dc),
+                    None => deltachat::config::DeltaChatSettings::default(),
+                };
+
+                if !settings.enabled {
+                    return Err(trc::ResourceEvent::NotFound.into_err());
+                }
+
+                static ROUTER: std::sync::LazyLock<deltachat::router::DeltaChatRouter> =
+                    std::sync::LazyLock::new(deltachat::router::DeltaChatRouter::new);
+
+                let (status, resp_body, content_type) = match ROUTER
+                    .dispatch_api(
+                        &settings,
+                        &std::sync::Arc::new(self.clone()),
+                        req.method().as_str(),
+                        req.uri().path(),
+                        body.as_deref(),
+                    )
+                    .await
+                {
+                    Ok(res) => res,
+                    Err(err) => (err.status_code(), err.to_json(), "application/json"),
+                };
+
+                let status_code = hyper::StatusCode::from_u16(status)
+                    .unwrap_or(hyper::StatusCode::INTERNAL_SERVER_ERROR);
+                Ok(HttpResponse::new(status_code)
+                    .with_content_type(content_type)
+                    .with_cors_unrestricted()
+                    .with_no_cache()
+                    .with_text_body(resp_body))
+            }
             "auth" if is_post => {
                 self.is_http_anonymous_request_allowed(session.remote_ip)
                     .await?;
@@ -119,64 +157,21 @@ impl ManagementApi for Server {
                     include_bytes!("../../../../resources/schema/schema.json.gz");
                 const SCHEMA_HASH: &str =
                     include_str!("../../../../resources/schema/schema.json.sha256");
+                let schema_hash = SCHEMA_HASH.trim();
 
-                if path.get(1).is_some_and(|hash| hash == &SCHEMA_HASH) {
+                if path.get(1).is_some_and(|hash| hash == &schema_hash) {
                     Ok(Resource::new("application/json", SCHEMA_JSON.to_vec())
                         .into_http_response()
                         .with_immutable_cache()
                         .with_header(CONTENT_ENCODING, "gzip"))
                 } else {
-                    Ok(HttpResponse::redirect(format!("/api/schema/{SCHEMA_HASH}")))
+                    Ok(HttpResponse::redirect(format!("/api/schema/{schema_hash}")))
                 }
             }
             "token" => {
                 let access_token = self.management_access_token(req, session).await?;
                 let account_id = access_token.account_id();
                 match path.get(1).copied() {
-                    // SPDX-SnippetBegin
-                    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                    // SPDX-License-Identifier: LicenseRef-SEL
-                    #[cfg(feature = "enterprise")]
-                    Some("tracing") if self.core.is_enterprise_edition() => {
-                        // Validate the access token
-                        access_token.enforce_permission(Permission::LiveTracing)?;
-
-                        // Issue a live telemetry token valid for 60 seconds
-                        Ok(HttpResponse::new(StatusCode::OK)
-                            .with_no_cache()
-                            .with_text_body(
-                                self.encode_access_token(
-                                    GrantType::LiveTracing,
-                                    account_id,
-                                    self.account(account_id).await?.name(),
-                                    60,
-                                    None,
-                                    None,
-                                )
-                                .await?,
-                            ))
-                    }
-                    #[cfg(feature = "enterprise")]
-                    Some("metrics") if self.core.is_enterprise_edition() => {
-                        // Validate the access token
-                        access_token.enforce_permission(Permission::LiveMetrics)?;
-
-                        // Issue a live telemetry token valid for 60 seconds
-                        Ok(HttpResponse::new(StatusCode::OK)
-                            .with_no_cache()
-                            .with_text_body(
-                                self.encode_access_token(
-                                    GrantType::LiveMetrics,
-                                    account_id,
-                                    self.account(account_id).await?.name(),
-                                    60,
-                                    None,
-                                    None,
-                                )
-                                .await?,
-                            ))
-                    }
-                    // SPDX-SnippetEnd
                     Some("delivery") => {
                         // Validate the access token
                         access_token.enforce_permission(Permission::LiveDeliveryTest)?;
@@ -242,24 +237,6 @@ impl ManagementApi for Server {
                                 },
                             ))))
                     }
-                    // SPDX-SnippetBegin
-                    // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                    // SPDX-License-Identifier: LicenseRef-SEL
-                    #[cfg(feature = "enterprise")]
-                    ("tracing", _, &Method::GET) if self.core.is_enterprise_edition() => {
-                        use crate::api::telemetry::TelemetryApi;
-
-                        self.handle_telemetry_api_request(req, true, &access_token)
-                            .await
-                    }
-                    #[cfg(feature = "enterprise")]
-                    ("metrics", _, &Method::GET) if self.core.is_enterprise_edition() => {
-                        use crate::api::telemetry::TelemetryApi;
-
-                        self.handle_telemetry_api_request(req, false, &access_token)
-                            .await
-                    }
-                    // SPDX-SnippetEnd
                     ("tracing" | "metrics", _, &Method::GET) => {
                         Err(trc::ResourceEvent::NotFound
                             .ctx(trc::Key::Details, "Enterprise feature"))
@@ -282,25 +259,6 @@ impl ManagementApi for Server {
             let grant = if path.starts_with("/api/live/delivery") {
                 Some((GrantType::LiveDelivery, Permission::LiveDeliveryTest))
             } else {
-                // SPDX-SnippetBegin
-                // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
-                // SPDX-License-Identifier: LicenseRef-SEL
-                #[cfg(feature = "enterprise")]
-                {
-                    if self.core.is_enterprise_edition() {
-                        if path.starts_with("/api/live/tracing") {
-                            Some((GrantType::LiveTracing, Permission::LiveTracing))
-                        } else if path.starts_with("/api/live/metrics") {
-                            Some((GrantType::LiveMetrics, Permission::LiveMetrics))
-                        } else {
-                            None
-                        }
-                    } else {
-                        None
-                    }
-                }
-                // SPDX-SnippetEnd
-                #[cfg(not(feature = "enterprise"))]
                 {
                     None
                 }
@@ -353,10 +311,10 @@ pub fn accept_language(req: &HttpRequest) -> &str {
 }
 
 const BEARER_CHALLENGE: &str = concat!(
-    "Bearer realm=\"Stalwart Server\", ",
+    "Bearer realm=\"MailiaM Server\", ",
     "resource_metadata=\"/.well-known/oauth-protected-resource\""
 );
-const BASIC_CHALLENGE: &str = "Basic realm=\"Stalwart Server\"";
+const BASIC_CHALLENGE: &str = "Basic realm=\"MailiaM Server\"";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthChallenge {

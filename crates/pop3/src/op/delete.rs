@@ -1,7 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
+ * SPDX-FileCopyrightText: 2026 AlwaysReborn
  *
- * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ * SPDX-License-Identifier: AGPL-3.0-only
  */
 
 use std::time::Instant;
@@ -107,7 +108,7 @@ impl<T: SessionStream> Session<T> {
                 }
                 if not_deleted.is_empty() {
                     self.write_ok(format!(
-                        "Stalwart POP3 bids you farewell ({num_deleted} messages deleted)."
+                        "MailiaM POP3 bids you farewell ({num_deleted} messages deleted)."
                     ))
                     .await?;
                 } else {
@@ -118,11 +119,11 @@ impl<T: SessionStream> Session<T> {
                     .await?;
                 }
             } else {
-                self.write_ok("Stalwart POP3 bids you farewell (no messages deleted).")
+                self.write_ok("MailiaM POP3 bids you farewell (no messages deleted).")
                     .await?;
             }
         } else {
-            self.write_ok("Stalwart POP3 bids you farewell.").await?;
+            self.write_ok("MailiaM POP3 bids you farewell.").await?;
         }
 
         trc::event!(
