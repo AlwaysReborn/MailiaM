@@ -23,15 +23,14 @@ fn main() {
 
     println!("cargo:rerun-if-changed={}", yaml_path.display());
 
-    let rl_path = repo_root.join("resources/RL_VERSION");
-    let suffix = fs::read_to_string(&rl_path)
-        .unwrap_or_else(|_| panic!("Failed to read {rl_path:?}"))
+    let version_path = repo_root.join("resources/MAILIAM_VERSION");
+    let suffix = fs::read_to_string(&version_path)
+        .unwrap_or_else(|_| panic!("Failed to read {version_path:?}"))
         .trim()
         .to_string();
     let pkg = env::var("CARGO_PKG_VERSION").expect("CARGO_PKG_VERSION");
     println!("cargo:rustc-env=MAILIAM_VERSION={pkg}-{suffix}");
-    println!("cargo:rustc-env=STALWART_VERSION={pkg}-{suffix}");
-    println!("cargo:rerun-if-changed={}", rl_path.display());
+    println!("cargo:rerun-if-changed={}", version_path.display());
 
     embed_webui(repo_root, Path::new(&out_dir));
 }
