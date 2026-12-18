@@ -53,7 +53,6 @@ impl EnumImpl for ObjectType {
             b"Domain" => ObjectType::Domain,
             b"DsnReportSettings" => ObjectType::DsnReportSettings,
             b"Email" => ObjectType::Email,
-            b"Enterprise" => ObjectType::Enterprise,
             b"EventTracingLevel" => ObjectType::EventTracingLevel,
             b"FileStorage" => ObjectType::FileStorage,
             b"Http" => ObjectType::Http,
@@ -176,7 +175,6 @@ impl EnumImpl for ObjectType {
             ObjectType::Domain => "Domain",
             ObjectType::DsnReportSettings => "DsnReportSettings",
             ObjectType::Email => "Email",
-            ObjectType::Enterprise => "Enterprise",
             ObjectType::EventTracingLevel => "EventTracingLevel",
             ObjectType::FileStorage => "FileStorage",
             ObjectType::Http => "Http",
@@ -303,7 +301,6 @@ impl EnumImpl for ObjectType {
             37 => Some(ObjectType::Domain),
             38 => Some(ObjectType::DsnReportSettings),
             39 => Some(ObjectType::Email),
-            40 => Some(ObjectType::Enterprise),
             41 => Some(ObjectType::EventTracingLevel),
             42 => Some(ObjectType::FileStorage),
             43 => Some(ObjectType::Http),
@@ -456,7 +453,6 @@ impl EnumImpl for Property {
             b"allowInvalidCerts" => Property::AllowInvalidCerts,
             b"allowPlainTextAuth" => Property::AllowPlainTextAuth,
             b"allowRelaying" => Property::AllowRelaying,
-            b"allowScimProvisioning" => Property::AllowScimProvisioning,
             b"allowSpamTraining" => Property::AllowSpamTraining,
             b"allowedEndpoints" => Property::AllowedEndpoints,
             b"allowedIps" => Property::AllowedIps,
@@ -862,7 +858,6 @@ impl EnumImpl for Property {
             b"learnSpamFromRblHits" => Property::LearnSpamFromRblHits,
             b"learnSpamFromTraps" => Property::LearnSpamFromTraps,
             b"level" => Property::Level,
-            b"licenseKey" => Property::LicenseKey,
             b"line" => Property::Line,
             b"listenerIds" => Property::ListenerIds,
             b"listeners" => Property::Listeners,
@@ -1428,7 +1423,6 @@ impl EnumImpl for Property {
             Property::AllowInvalidCerts => "allowInvalidCerts",
             Property::AllowPlainTextAuth => "allowPlainTextAuth",
             Property::AllowRelaying => "allowRelaying",
-            Property::AllowScimProvisioning => "allowScimProvisioning",
             Property::AllowSpamTraining => "allowSpamTraining",
             Property::AllowedEndpoints => "allowedEndpoints",
             Property::AllowedIps => "allowedIps",
@@ -1834,7 +1828,6 @@ impl EnumImpl for Property {
             Property::LearnSpamFromRblHits => "learnSpamFromRblHits",
             Property::LearnSpamFromTraps => "learnSpamFromTraps",
             Property::Level => "level",
-            Property::LicenseKey => "licenseKey",
             Property::Line => "line",
             Property::ListenerIds => "listenerIds",
             Property::Listeners => "listeners",
@@ -2404,7 +2397,6 @@ impl EnumImpl for Property {
             26 => Some(Property::AllowInvalidCerts),
             424 => Some(Property::AllowPlainTextAuth),
             348 => Some(Property::AllowRelaying),
-            932 => Some(Property::AllowScimProvisioning),
             369 => Some(Property::AllowSpamTraining),
             398 => Some(Property::AllowedEndpoints),
             49 => Some(Property::AllowedIps),
@@ -2810,7 +2802,6 @@ impl EnumImpl for Property {
             728 => Some(Property::LearnSpamFromRblHits),
             729 => Some(Property::LearnSpamFromTraps),
             373 => Some(Property::Level),
-            370 => Some(Property::LicenseKey),
             875 => Some(Property::Line),
             183 => Some(Property::ListenerIds),
             188 => Some(Property::Listeners),
@@ -3395,7 +3386,6 @@ impl ObjectType {
             ObjectType::Domain => Domain::FLAGS,
             ObjectType::DsnReportSettings => DsnReportSettings::FLAGS,
             ObjectType::Email => Email::FLAGS,
-            ObjectType::Enterprise => Enterprise::FLAGS,
             ObjectType::EventTracingLevel => EventTracingLevel::FLAGS,
             ObjectType::FileStorage => FileStorage::FLAGS,
             ObjectType::Http => Http::FLAGS,
@@ -3773,7 +3763,6 @@ impl ObjectType {
             ObjectType::Domain => Permission::SysDomainGet,
             ObjectType::DsnReportSettings => Permission::SysDsnReportSettingsGet,
             ObjectType::Email => Permission::SysEmailGet,
-            ObjectType::Enterprise => Permission::SysEnterpriseGet,
             ObjectType::EventTracingLevel => Permission::SysEventTracingLevelGet,
             ObjectType::FileStorage => Permission::SysFileStorageGet,
             ObjectType::Http => Permission::SysHttpGet,
@@ -4120,11 +4109,6 @@ impl ObjectType {
                 Permission::SysEmailUpdate,
                 Permission::SysEmailUpdate,
                 Permission::SysEmailUpdate,
-            ],
-            ObjectType::Enterprise => [
-                Permission::SysEnterpriseUpdate,
-                Permission::SysEnterpriseUpdate,
-                Permission::SysEnterpriseUpdate,
             ],
             ObjectType::EventTracingLevel => [
                 Permission::SysEventTracingLevelCreate,
@@ -4804,7 +4788,6 @@ impl ObjectInner {
             ObjectInner::Domain(obj) => obj.to_pickled_vec(),
             ObjectInner::DsnReportSettings(obj) => obj.to_pickled_vec(),
             ObjectInner::Email(obj) => obj.to_pickled_vec(),
-            ObjectInner::Enterprise(obj) => obj.to_pickled_vec(),
             ObjectInner::EventTracingLevel(obj) => obj.to_pickled_vec(),
             ObjectInner::FileStorage(obj) => obj.to_pickled_vec(),
             ObjectInner::Http(obj) => obj.to_pickled_vec(),
@@ -4948,7 +4931,6 @@ impl ObjectInner {
                 Pickle::unpickle(stream).map(ObjectInner::DsnReportSettings)
             }
             ObjectType::Email => Pickle::unpickle(stream).map(ObjectInner::Email),
-            ObjectType::Enterprise => Pickle::unpickle(stream).map(ObjectInner::Enterprise),
             ObjectType::EventTracingLevel => {
                 Pickle::unpickle(stream).map(ObjectInner::EventTracingLevel)
             }
@@ -5182,9 +5164,6 @@ impl ObjectInner {
                 DsnReportSettings::deserialize(deserializer).map(ObjectInner::DsnReportSettings)
             }
             ObjectType::Email => Email::deserialize(deserializer).map(ObjectInner::Email),
-            ObjectType::Enterprise => {
-                Enterprise::deserialize(deserializer).map(ObjectInner::Enterprise)
-            }
             ObjectType::EventTracingLevel => {
                 EventTracingLevel::deserialize(deserializer).map(ObjectInner::EventTracingLevel)
             }
@@ -5444,7 +5423,6 @@ impl Object {
             ObjectInner::Domain(_) => Domain::FLAGS,
             ObjectInner::DsnReportSettings(_) => DsnReportSettings::FLAGS,
             ObjectInner::Email(_) => Email::FLAGS,
-            ObjectInner::Enterprise(_) => Enterprise::FLAGS,
             ObjectInner::EventTracingLevel(_) => EventTracingLevel::FLAGS,
             ObjectInner::FileStorage(_) => FileStorage::FLAGS,
             ObjectInner::Http(_) => Http::FLAGS,
@@ -5567,7 +5545,6 @@ impl Object {
             ObjectInner::Domain(_) => ObjectType::Domain,
             ObjectInner::DsnReportSettings(_) => ObjectType::DsnReportSettings,
             ObjectInner::Email(_) => ObjectType::Email,
-            ObjectInner::Enterprise(_) => ObjectType::Enterprise,
             ObjectInner::EventTracingLevel(_) => ObjectType::EventTracingLevel,
             ObjectInner::FileStorage(_) => ObjectType::FileStorage,
             ObjectInner::Http(_) => ObjectType::Http,
@@ -5719,7 +5696,6 @@ impl Object {
             ObjectInner::Domain(obj) => obj.validate(errors),
             ObjectInner::DsnReportSettings(obj) => obj.validate(errors),
             ObjectInner::Email(obj) => obj.validate(errors),
-            ObjectInner::Enterprise(obj) => obj.validate(errors),
             ObjectInner::EventTracingLevel(obj) => obj.validate(errors),
             ObjectInner::FileStorage(obj) => obj.validate(errors),
             ObjectInner::Http(obj) => obj.validate(errors),
@@ -5842,7 +5818,6 @@ impl Object {
             ObjectInner::Domain(obj) => obj.index(i),
             ObjectInner::DsnReportSettings(obj) => obj.index(i),
             ObjectInner::Email(obj) => obj.index(i),
-            ObjectInner::Enterprise(obj) => obj.index(i),
             ObjectInner::EventTracingLevel(obj) => obj.index(i),
             ObjectInner::FileStorage(obj) => obj.index(i),
             ObjectInner::Http(obj) => obj.index(i),
@@ -5969,7 +5944,6 @@ impl Object {
             ObjectInner::Domain(obj) => obj.patch(pointer, value),
             ObjectInner::DsnReportSettings(obj) => obj.patch(pointer, value),
             ObjectInner::Email(obj) => obj.patch(pointer, value),
-            ObjectInner::Enterprise(obj) => obj.patch(pointer, value),
             ObjectInner::EventTracingLevel(obj) => obj.patch(pointer, value),
             ObjectInner::FileStorage(obj) => obj.patch(pointer, value),
             ObjectInner::Http(obj) => obj.patch(pointer, value),
@@ -6094,7 +6068,6 @@ impl IntoValue for Object {
             ObjectInner::Domain(obj) => obj.into_value(),
             ObjectInner::DsnReportSettings(obj) => obj.into_value(),
             ObjectInner::Email(obj) => obj.into_value(),
-            ObjectInner::Enterprise(obj) => obj.into_value(),
             ObjectInner::EventTracingLevel(obj) => obj.into_value(),
             ObjectInner::FileStorage(obj) => obj.into_value(),
             ObjectInner::Http(obj) => obj.into_value(),
@@ -6219,7 +6192,6 @@ impl From<ObjectType> for ObjectInner {
             ObjectType::Domain => ObjectInner::Domain(Default::default()),
             ObjectType::DsnReportSettings => ObjectInner::DsnReportSettings(Default::default()),
             ObjectType::Email => ObjectInner::Email(Default::default()),
-            ObjectType::Enterprise => ObjectInner::Enterprise(Default::default()),
             ObjectType::EventTracingLevel => ObjectInner::EventTracingLevel(Default::default()),
             ObjectType::FileStorage => ObjectInner::FileStorage(Default::default()),
             ObjectType::Http => ObjectInner::Http(Default::default()),
@@ -6904,21 +6876,6 @@ impl From<Object> for Email {
     fn from(obj: Object) -> Self {
         match obj.inner {
             ObjectInner::Email(obj) => obj,
-            _ => unreachable!(),
-        }
-    }
-}
-
-impl From<Enterprise> for ObjectInner {
-    fn from(value: Enterprise) -> Self {
-        ObjectInner::Enterprise(value)
-    }
-}
-
-impl From<Object> for Enterprise {
-    fn from(obj: Object) -> Self {
-        match obj.inner {
-            ObjectInner::Enterprise(obj) => obj,
             _ => unreachable!(),
         }
     }

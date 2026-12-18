@@ -118,7 +118,6 @@ impl RegistryGet for Server {
             | ObjectType::DnsResolver
             | ObjectType::DnsServer
             | ObjectType::Email
-            | ObjectType::Enterprise
             | ObjectType::EventTracingLevel
             | ObjectType::FileStorage
             | ObjectType::Http

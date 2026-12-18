@@ -192,8 +192,7 @@ impl ManagementApi for Server {
                             ))
                     }
                     Some("tracing") | Some("metrics") => {
-                        Err(trc::ResourceEvent::NotFound
-                            .ctx(trc::Key::Details, "Enterprise feature"))
+Err(trc::ResourceEvent::NotFound.into_err())
                     }
                     _ => Err(trc::ResourceEvent::NotFound.into_err()),
                 }
@@ -238,8 +237,7 @@ impl ManagementApi for Server {
                             ))))
                     }
                     ("tracing" | "metrics", _, &Method::GET) => {
-                        Err(trc::ResourceEvent::NotFound
-                            .ctx(trc::Key::Details, "Enterprise feature"))
+Err(trc::ResourceEvent::NotFound.into_err())
                     }
                     _ => Err(trc::ResourceEvent::NotFound.into_err()),
                 }
