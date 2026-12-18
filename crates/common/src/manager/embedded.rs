@@ -86,9 +86,9 @@ mod tests {
     }
 
     #[test]
-    fn version_has_rl_suffix() {
+    fn version_has_mailiam_suffix() {
         assert!(
-            crate::VERSION_PRIVATE.contains("-rl"),
+            crate::VERSION_PRIVATE.contains("-m."),
             "{}",
             crate::VERSION_PRIVATE
         );

@@ -375,8 +375,8 @@ ok init_colors
 [ "$(hostname_default "")" = mail.localhost ] || fail hn-empty
 ok hostname_default
 
-[ "$(tag_from_release_url 'https://github.com/AlwaysReborn/MailiaM/releases/tag/v0.16.25-rl1.0.20')" = \
-    v0.16.25-rl1.0.20 ] || fail tag-from-url
+[ "$(tag_from_release_url 'https://github.com/AlwaysReborn/MailiaM/releases/tag/v0.16.25-m.1.5.2')" = \
+    v0.16.25-m.1.5.2 ] || fail tag-from-url
 [ "$(tag_from_release_url 'https://github.com/AlwaysReborn/MailiaM/releases/latest')" = latest ] || fail tag-latest-url
 ok tag_from_release_url
 
@@ -508,14 +508,14 @@ replace_binary "$_WORKDIR/bin-dest" "$_WORKDIR/bin-src"
 [ ! -e "$_WORKDIR/bin-dest.new.$$" ] || fail replace-leftover
 ok replace_binary
 
-_from_ver=0.16.25-rl1.0.18
-_to_ver=0.16.25-rl1.0.19
+_from_ver=0.16.25-m.1.5.1
+_to_ver=0.16.25-m.1.5.2
 _bin_file=/usr/local/bin/mailiam
 _init=sysv
 _log_dir=/var/log/mailiam
 NO_COLOR=1 init_colors
 print_update_success > "$_WORKDIR/upd.out"
-grep -q '0.16.25-rl1.0.18 => 0.16.25-rl1.0.19' "$_WORKDIR/upd.out" || fail update-from-to
+grep -q '0.16.25-m.1.5.1 => 0.16.25-m.1.5.2' "$_WORKDIR/upd.out" || fail update-from-to
 ok print_update_success
 
 _init=none
