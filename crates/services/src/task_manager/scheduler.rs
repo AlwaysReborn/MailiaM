@@ -211,12 +211,9 @@ pub fn spawn_task_scheduler(inner: Arc<Inner>) {
                             if roles.metrics_push {
                                 let otel = otel.clone();
 
-
-                                let is_enterprise = false;
-
                                 tokio::spawn(async move {
                                     let elapsed = Instant::now();
-                                    otel.push_metrics(is_enterprise, start_time).await;
+                                    otel.push_metrics(start_time).await;
 
                                     trc::event!(
                                         Telemetry(TelemetryEvent::MetricsPushed),

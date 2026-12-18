@@ -19935,8 +19935,6 @@ impl Pickle for Domain {
         self.catch_all_address.pickle(out);
         self.sub_addressing.pickle(out);
         self.allow_relaying.pickle(out);
-        self.report_address_uri.pickle(out);
-        self.allow_scim_provisioning.pickle(out);
     }
 
     fn unpickle(stream: &mut crate::pickle::PickledStream<'_>) -> Option<Self> {
@@ -19956,9 +19954,6 @@ impl Pickle for Domain {
         this.sub_addressing = Pickle::unpickle(stream)?;
         this.allow_relaying = Pickle::unpickle(stream)?;
         this.report_address_uri = Pickle::unpickle(stream)?;
-        if stream.version() >= 1 {
-            this.allow_scim_provisioning = Pickle::unpickle(stream)?;
-        }
         Some(this)
     }
 }
@@ -19981,7 +19976,6 @@ impl Default for Domain {
             sub_addressing: Default::default(),
             allow_relaying: false,
             report_address_uri: Some("mailto:postmaster".to_string()),
-            allow_scim_provisioning: false,
         }
     }
 }
@@ -20012,10 +20006,6 @@ impl IntoValue for Domain {
         map.insert_unchecked(
             Property::ReportAddressUri,
             self.report_address_uri.into_value(),
-        );
-        map.insert_unchecked(
-            Property::AllowScimProvisioning,
-            self.allow_scim_provisioning.into_value(),
         );
         JmapValue::Object(map)
     }
@@ -20056,9 +20046,6 @@ impl RegistryJsonPropertyPatch for Domain {
             Some(Property::ReportAddressUri) => self
                 .report_address_uri
                 .patch(pointer.with_validators(&[StringValidator::Trim]), value),
-            Some(Property::AllowScimProvisioning) => {
-                self.allow_scim_provisioning.patch(pointer, value)
-            }
             Some(Property::Type) => Ok(MaybeUnpatched::Unpatched {
                 property: Property::Type,
                 value,
@@ -20910,85 +20897,6 @@ impl RegistryJsonPropertyPatch for EncryptionSettings {
             Some(Property::PublicKey) => self.public_key.patch(pointer, value),
             Some(Property::EncryptOnAppend) => self.encrypt_on_append.patch(pointer, value),
             Some(Property::AllowSpamTraining) => self.allow_spam_training.patch(pointer, value),
-            Some(Property::Type) => Ok(MaybeUnpatched::Unpatched {
-                property: Property::Type,
-                value,
-            }),
-            _ => Err(PatchError::new(pointer, "Invalid property")),
-        }
-    }
-}
-
-impl ObjectImpl for Enterprise {
-    const FLAGS: u64 = OBJ_SINGLETON;
-    const VERSION: u8 = 0;
-    const OBJECT: ObjectType = ObjectType::Enterprise;
-
-    fn validate(&self, errors: &mut Vec<ValidationError>) -> bool {
-        let neb = errors.len();
-        let value = &self.api_key;
-        value.validate(errors);
-        let value = &self.license_key;
-        value.validate(errors);
-        if let Some(value) = &self.logo_url {
-            if value.is_empty() {
-                errors.push(ValidationError::required(Property::LogoUrl));
-            }
-        }
-        errors.len() == neb
-    }
-
-    fn index<'x>(&'x self, _: &mut IndexBuilder<'x>) {}
-}
-
-impl Pickle for Enterprise {
-    fn pickle(&self, out: &mut Vec<u8>) {
-        self.api_key.pickle(out);
-        self.license_key.pickle(out);
-        self.logo_url.pickle(out);
-    }
-
-    fn unpickle(stream: &mut crate::pickle::PickledStream<'_>) -> Option<Self> {
-        let mut this = Self::default();
-        this.api_key = Pickle::unpickle(stream)?;
-        this.license_key = Pickle::unpickle(stream)?;
-        this.logo_url = Pickle::unpickle(stream)?;
-        Some(this)
-    }
-}
-
-impl Default for Enterprise {
-    fn default() -> Self {
-        Self {
-            api_key: Default::default(),
-            license_key: Default::default(),
-            logo_url: Default::default(),
-        }
-    }
-}
-
-impl IntoValue for Enterprise {
-    fn into_value(self) -> JmapValue<'static> {
-        let mut map = jmap_tools::Map::with_capacity(5);
-        map.insert_unchecked(Property::ApiKey, self.api_key.into_value());
-        map.insert_unchecked(Property::LicenseKey, self.license_key.into_value());
-        map.insert_unchecked(Property::LogoUrl, self.logo_url.into_value());
-        JmapValue::Object(map)
-    }
-}
-
-impl RegistryJsonPropertyPatch for Enterprise {
-    fn patch_property<'x>(
-        &mut self,
-        mut pointer: JsonPointerPatch<'_>,
-        value: JmapValue<'x>,
-    ) -> PatchResult<'x> {
-        match pointer.next_property() {
-            Some(Property::ApiKey) => self.api_key.patch(pointer, value),
-            Some(Property::LicenseKey) => self.license_key.patch(pointer, value),
-            Some(Property::LogoUrl) => self
-                .logo_url
-                .patch(pointer.with_validators(&[StringValidator::Trim]), value),
             Some(Property::Type) => Ok(MaybeUnpatched::Unpatched {
                 property: Property::Type,
                 value,

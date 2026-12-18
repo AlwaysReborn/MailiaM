@@ -160,7 +160,7 @@ impl BootManager {
                 // Enable telemetry
 
 
-                telemetry.enable(false);
+                telemetry.enable();
 
                 if bootstrap.registry.is_bootstrap_mode() {
                     let port = recovery_http_port();
@@ -246,7 +246,7 @@ impl BootManager {
             }
             StoreOp::Export(path) => {
                 // Enable telemetry
-                telemetry.enable(false);
+                telemetry.enable();
 
                 // Parse settings and backup
                 Box::pin(Core::parse(&mut bootstrap, storage))
@@ -257,7 +257,7 @@ impl BootManager {
             }
             StoreOp::Import(path) => {
                 // Enable telemetry
-                telemetry.enable(false);
+                telemetry.enable();
 
                 // Parse settings and restore
                 Box::pin(Core::parse(&mut bootstrap, storage))

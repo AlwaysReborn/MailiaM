@@ -181,7 +181,6 @@ impl RegistrySet for Server {
             | ObjectType::DmarcReportSettings
             | ObjectType::DnsResolver
             | ObjectType::Email
-            | ObjectType::Enterprise
             | ObjectType::FileStorage
             | ObjectType::Http
             | ObjectType::HttpForm
@@ -761,9 +760,9 @@ impl RegistrySet for Server {
                 Ok(set.into_response())
             }
             _ => {
-                set.fail_all_create("Enterprise objects cannot be created");
-                set.fail_all_update("Enterprise objects cannot be modified");
-                set.fail_all_destroy("Enterprise objects cannot be deleted");
+                set.fail_all_create("Objects of this type cannot be created");
+                set.fail_all_update("Objects of this type cannot be modified");
+                set.fail_all_destroy("Objects of this type cannot be deleted");
                 Ok(set.into_response())
             }
         }

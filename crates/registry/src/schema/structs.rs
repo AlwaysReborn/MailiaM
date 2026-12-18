@@ -2754,8 +2754,6 @@ pub struct Domain {
     pub allow_relaying: bool,
     #[serde(rename = "reportAddressUri")]
     pub report_address_uri: Option<String>,
-    #[serde(rename = "allowScimProvisioning")]
-    pub allow_scim_provisioning: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2868,17 +2866,6 @@ pub struct EncryptionSettings {
     pub encrypt_on_append: bool,
     #[serde(rename = "allowSpamTraining")]
     pub allow_spam_training: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Enterprise {
-    #[serde(rename = "apiKey")]
-    pub api_key: SecretKeyOptional,
-    #[serde(rename = "licenseKey")]
-    pub license_key: SecretKeyOptional,
-    #[serde(rename = "logoUrl")]
-    pub logo_url: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
