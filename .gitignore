@@ -12,3 +12,7 @@ run.sh
 CLAUDE.md
 skills-lock.json
 graphify-out/
+
+# Local Docker dev overrides
+docker-compose.override.yml
+Dockerfile.dev.local
