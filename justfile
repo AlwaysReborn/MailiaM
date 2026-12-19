@@ -94,12 +94,12 @@ rev-deps crate:
 
 # Internal module & visibility tree of a crate
 modules crate:
-    cargo modules structure --package {{ if crate == "http" { http_pkg } else { crate } }}
+    RUST_LOG=off cargo modules structure --package {{ if crate == "http" { http_pkg } else { crate } }}
 
 # Render internal module dependency graph as SVG into host-accessible target/
 modules-graph crate:
     mkdir -p /workspace/target
-    cargo modules dependencies --package {{ if crate == "http" { http_pkg } else { crate } }} --no-externs | dot -Tsvg > /workspace/target/{{crate}}-modules.svg
+    RUST_LOG=off cargo modules dependencies --package {{ if crate == "http" { http_pkg } else { crate } }} --no-externs | dot -Tsvg > /workspace/target/{{crate}}-modules.svg
     @echo "Wrote target/{{crate}}-modules.svg"
 
 # Live compiler watcher (run interactively with TTY: docker compose exec mailiam-dev just watch <crate>)
@@ -110,15 +110,17 @@ watch crate:
 unused:
     cargo machete
 
-# License, ban & advisory audit
+# Fast offline license & ban gate
+audit-licenses:
+    cargo deny check licenses bans
+
+# Honest RustSec advisory report (no ignores)
+audit-sec:
+    cargo deny check advisories
+
+# Full license, ban & advisory audit
 audit:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [ -f deny.toml ]; then
-        cargo deny check licenses bans advisories
-    else
-        echo "deny.toml not found yet; create it to enable license/advisory checks."
-    fi
+    cargo deny check licenses bans advisories
 
 # Show sccache hit/miss statistics
 cache-stats:
