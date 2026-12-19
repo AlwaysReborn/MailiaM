@@ -25,7 +25,7 @@ services:
             - MAILIAM_PATH=/var/lib/mailiam
             - RUST_LOG=info
             - MAILIAM_RECOVERY_ADMIN=admin:admin123456
-        command: cargo run -p mailiam --no-default-features --features "sqlite enterprise" -- -c /var/lib/mailiam/config.json
+        command: cargo run -p mailiam --no-default-features --features sqlite -- -c /var/lib/mailiam/config.json
         stdin_open: true
         tty: true
 

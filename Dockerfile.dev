@@ -1,5 +1,5 @@
 # Use pinned slim Rust image to avoid re-pulling large :latest manifests
-FROM rust:1.85-slim-bookworm
+FROM rust:1.100.1-slim-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
