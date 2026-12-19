@@ -1,0 +1,172 @@
+[graph]
+all-features = false
+
+[licenses]
+confidence-threshold = 0.8
+allow = [
+    "AGPL-3.0-only",
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "MPL-2.0",
+    "0BSD",
+    "CC0-1.0",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "LGPL-2.0-or-later",
+    "CDLA-Permissive-2.0",
+    "bzip2-1.0.6",
+]
+private = { ignore = true }
+
+[[licenses.clarify]]
+crate = "common"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "coordinator"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "dav"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "dav-proto"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "deltachat"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "directory"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "email"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "event_macro"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "groupware"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "http"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "http_proto"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "imap"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "imap_proto"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "jmap"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "jmap_proto"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "managesieve"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "migration"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "nlp"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "pop3"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "registry"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "services"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "spam-filter"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "store"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "tests"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "trc"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "types"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "utils"
+expression = "AGPL-3.0-only"
+license-files = []
+
+[bans]
+multiple-versions = "allow"
+wildcards = "warn"
+allow-wildcard-paths = true
+highlight = "all"
+
+[advisories]
+ignore = []
+
+[sources]
+unknown-registry = "warn"
+unknown-git = "warn"
