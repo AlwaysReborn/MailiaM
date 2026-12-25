@@ -13,6 +13,5 @@ pub fn register(plugin_id: u32, fnc_map: &mut FunctionMap) {
 }
 
 pub async fn exec(_ctx: PluginContext<'_>) -> trc::Result<Variable> {
-
     Ok(false.into())
 }

@@ -510,7 +510,6 @@ impl Server {
         &self,
         _domain_name: &str,
     ) -> trc::Result<Option<&Arc<Directory>>> {
-
         Ok(self.get_default_directory())
     }
 
@@ -532,12 +531,13 @@ impl Server {
     }
 
     fn get_directory_for_issuer(&self, _issuer: &str) -> Option<&Arc<Directory>> {
-
         None
     }
 
-    pub fn get_directory_for_cached_domain(&self, _domain: &DomainCache) -> Option<&Arc<Directory>> {
-
+    pub fn get_directory_for_cached_domain(
+        &self,
+        _domain: &DomainCache,
+    ) -> Option<&Arc<Directory>> {
         self.get_default_directory()
     }
 }

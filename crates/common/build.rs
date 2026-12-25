@@ -40,8 +40,7 @@ fn embed_webui(repo_root: &Path, out_dir: &Path) {
     println!("cargo:rerun-if-changed={}", zip_path.display());
 
     let file = fs::File::open(&zip_path).unwrap_or_else(|err| panic!("open {zip_path:?}: {err}"));
-    let mut archive =
-        zip::ZipArchive::new(file).unwrap_or_else(|err| panic!("webui.zip: {err}"));
+    let mut archive = zip::ZipArchive::new(file).unwrap_or_else(|err| panic!("webui.zip: {err}"));
 
     let dest = out_dir.join("webui");
     let _ = fs::remove_dir_all(&dest);

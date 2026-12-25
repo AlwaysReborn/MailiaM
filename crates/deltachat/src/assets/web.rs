@@ -75,7 +75,14 @@ mod tests {
 
     #[test]
     fn test_root_and_index() {
-        for path in ["", "/", "/index.html", "index.html", "/?v=123", "/index.html?token=abc"] {
+        for path in [
+            "",
+            "/",
+            "/index.html",
+            "index.html",
+            "/?v=123",
+            "/index.html?token=abc",
+        ] {
             let asset = get_web_asset(path).unwrap_or_else(|| panic!("failed for path: {path}"));
             assert!(asset.content_type.starts_with("text/html"), "{path}");
             assert_eq!(asset.cache_control, "no-cache");
@@ -90,8 +97,18 @@ mod tests {
             assert!(asset.content_type.starts_with("text/html"));
             assert_eq!(asset.cache_control, "no-cache");
         }
-        assert!(get_web_asset("/docs").unwrap().content_type.starts_with("text/html"));
-        assert!(get_web_asset("/share").unwrap().content_type.starts_with("text/html"));
+        assert!(
+            get_web_asset("/docs")
+                .unwrap()
+                .content_type
+                .starts_with("text/html")
+        );
+        assert!(
+            get_web_asset("/share")
+                .unwrap()
+                .content_type
+                .starts_with("text/html")
+        );
     }
 
     #[test]
@@ -104,7 +121,9 @@ mod tests {
     #[test]
     fn test_hashed_js_and_css_bundles() {
         let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap();
-        let assets_dir = std::path::Path::new(&manifest).join("assets").join("assets");
+        let assets_dir = std::path::Path::new(&manifest)
+            .join("assets")
+            .join("assets");
         let mut js_path = None;
         let mut css_path = None;
         if let Ok(entries) = std::fs::read_dir(assets_dir) {
@@ -131,7 +150,13 @@ mod tests {
 
     #[test]
     fn test_spa_routes_fallback() {
-        for path in ["/instant", "/custom", "/qr", "instant", "/instant?user=alice"] {
+        for path in [
+            "/instant",
+            "/custom",
+            "/qr",
+            "instant",
+            "/instant?user=alice",
+        ] {
             let asset = get_web_asset(path).unwrap_or_else(|| panic!("failed for path: {path}"));
             assert!(asset.content_type.starts_with("text/html"));
             assert_eq!(asset.cache_control, "no-cache");

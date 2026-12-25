@@ -47,9 +47,7 @@ impl RegistryStoreInner {
                         .map(|(a, p)| (a.trim().to_string(), p.trim().to_string()))
                 })
                 .filter(|(a, p)| !a.is_empty() && !p.is_empty()),
-            env_cluster_role: std::env::var("MAILIAM_ROLE")
-                .ok()
-                .filter(|r| !r.is_empty()),
+            env_cluster_role: std::env::var("MAILIAM_ROLE").ok().filter(|r| !r.is_empty()),
             env_push_shard_id: std::env::var("MAILIAM_PUSH_SHARD")
                 .ok()
                 .and_then(|id| id.parse::<u32>().ok().and_then(|v| v.checked_sub(1)))
@@ -59,13 +57,11 @@ impl RegistryStoreInner {
                 .map(|v| v.trim().trim_end_matches('/').to_string())
                 .filter(|u| !u.is_empty())
                 .or_else(|| {
-                    std::env::var("MAILIAM_HTTPS_PORT")
-                        .ok()
-                        .and_then(|p| {
-                            p.parse::<u16>()
-                                .ok()
-                                .map(|port| format!("https://{}:{}", env_hostname, port))
-                        })
+                    std::env::var("MAILIAM_HTTPS_PORT").ok().and_then(|p| {
+                        p.parse::<u16>()
+                            .ok()
+                            .map(|port| format!("https://{}:{}", env_hostname, port))
+                    })
                 }),
             env_hostname,
         }

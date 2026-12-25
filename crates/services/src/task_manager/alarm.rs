@@ -553,7 +553,6 @@ async fn build_template(
         account_info.name().to_string()
     };
 
-
     let template = &server.core.groupware.alarms_template;
     let formatter = TextFormatter::new(account_info.locale().as_str())?;
     let locale = formatter.locale;

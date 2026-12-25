@@ -7,15 +7,15 @@
 use crate::altcha::AltchaEngine;
 use crate::assets::{WebAsset, get_web_asset};
 use crate::catalog::CatalogStore;
-use crate::config::{endpoints_from_settings, fill_empty_endpoint_hosts, DeltaChatSettings};
+use crate::config::{DeltaChatSettings, endpoints_from_settings, fill_empty_endpoint_hosts};
 use crate::error::DeltaChatError;
-use crate::password_hash::password_hash_algorithm_str;
 use crate::handlers::{
     accounts::{handle_custom_account, handle_instant_account},
     apps::handle_get_apps,
     system::{handle_altcha_challenge, handle_config, handle_health},
 };
 use crate::models::{CustomAccountRequest, InstantAccountRequest};
+use crate::password_hash::password_hash_algorithm_str;
 use common::Server;
 use std::sync::Arc;
 use std::time::Instant;
@@ -78,7 +78,8 @@ impl DeltaChatRouter {
         server: &Server,
     ) -> Result<(String, crate::config::EndpointsConfig, &'static str), DeltaChatError> {
         let mut endpoints = endpoints_from_settings(settings)?;
-        let algo = password_hash_algorithm_str(server.core.network.security.password_hash_algorithm);
+        let algo =
+            password_hash_algorithm_str(server.core.network.security.password_hash_algorithm);
         if !settings.domain_id.is_valid() {
             fill_empty_endpoint_hosts(&mut endpoints, &server.core.email.default_domain_name);
             return Ok(("localhost".into(), endpoints, algo));
@@ -88,11 +89,10 @@ impl DeltaChatRouter {
             .await
             .map_err(|e| DeltaChatError::Internal(e.to_string()))?
             .ok_or_else(|| DeltaChatError::InvalidDomain("Primary domain not found".into()))?;
-        let name = domain
-            .names
-            .first()
-            .map(|n| n.to_string())
-            .ok_or_else(|| DeltaChatError::InvalidDomain("Primary domain has no name".into()))?;
+        let name =
+            domain.names.first().map(|n| n.to_string()).ok_or_else(|| {
+                DeltaChatError::InvalidDomain("Primary domain has no name".into())
+            })?;
         fill_empty_endpoint_hosts(&mut endpoints, &name);
         fill_empty_endpoint_hosts(&mut endpoints, &server.core.email.default_domain_name);
         Ok((name, endpoints, algo))
@@ -165,7 +165,9 @@ impl DeltaChatRouter {
                     return Err(DeltaChatError::MethodNotAllowed);
                 }
                 let altcha_engine = self.get_altcha_engine(settings);
-                let bytes = body.ok_or_else(|| DeltaChatError::BadRequest("Missing request body".to_string()))?;
+                let bytes = body.ok_or_else(|| {
+                    DeltaChatError::BadRequest("Missing request body".to_string())
+                })?;
                 let req = serde_json::from_slice::<CustomAccountRequest>(bytes)
                     .map_err(|e| DeltaChatError::BadRequest(e.to_string()))?;
                 let resp = handle_custom_account(settings, &altcha_engine, server, req).await?;
@@ -194,9 +196,7 @@ impl DeltaChatRouter {
 pub fn dispatch_xdc_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
     let clean = path.split('?').next().unwrap_or(path);
     let trimmed = clean.trim_start_matches('/');
-    let relative = trimmed
-        .strip_prefix("apps/xdcstore/")
-        .unwrap_or(trimmed);
+    let relative = trimmed.strip_prefix("apps/xdcstore/").unwrap_or(trimmed);
     CatalogStore::get_asset(relative)
 }
 
@@ -335,11 +335,13 @@ mod tests {
         assert_eq!(asset.1, "application/octet-stream");
 
         // With /apps/xdcstore/ prefix
-        let asset = dispatch_xdc_asset("/apps/xdcstore/chess.xdc").expect("/apps/xdcstore/chess.xdc");
+        let asset =
+            dispatch_xdc_asset("/apps/xdcstore/chess.xdc").expect("/apps/xdcstore/chess.xdc");
         assert_eq!(asset.1, "application/octet-stream");
 
         // With packages/ path
-        let asset = dispatch_xdc_asset("/apps/xdcstore/packages/chess.xdc").expect("packages/chess.xdc");
+        let asset =
+            dispatch_xdc_asset("/apps/xdcstore/packages/chess.xdc").expect("packages/chess.xdc");
         assert_eq!(asset.1, "application/octet-stream");
 
         // Icon asset

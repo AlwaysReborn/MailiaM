@@ -212,8 +212,10 @@ impl<T: SessionStream> Session<T> {
                             Request::Help { .. } => {
                                 trc::event!(Smtp(SmtpEvent::Help), SpanId = self.data.session_id,);
 
-                                self.write(b"250 2.0.0 Help can be found at https://mailiam.top\r\n")
-                                    .await?;
+                                self.write(
+                                    b"250 2.0.0 Help can be found at https://mailiam.top\r\n",
+                                )
+                                .await?;
                             }
                             Request::Helo { host } => {
                                 if self.instance.protocol == ServerProtocol::Smtp {

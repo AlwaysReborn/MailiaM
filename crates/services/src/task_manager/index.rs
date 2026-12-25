@@ -546,7 +546,6 @@ async fn build_contact_document(
     }
 }
 
-
 async fn build_tracing_span_document(_: &Server, _: u64) -> trc::Result<Option<IndexDocument>> {
     Ok(None)
 }
@@ -576,7 +575,6 @@ async fn delete_email_metadata(
                 .unarchive::<MessageMetadata>()
                 .caused_by(trc::location!())?;
             metadata.unindex(batch);
-
         }
         None => {
             trc::event!(

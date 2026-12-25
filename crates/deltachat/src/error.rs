@@ -69,9 +69,9 @@ impl DeltaChatError {
         match self {
             Self::DeltaChatDisabled | Self::NotFound(_) => StatusCode::NOT_FOUND,
             Self::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
-            Self::RegistrationClosed | Self::InstantAccountsDisabled | Self::CustomAccountsDisabled => {
-                StatusCode::FORBIDDEN
-            }
+            Self::RegistrationClosed
+            | Self::InstantAccountsDisabled
+            | Self::CustomAccountsDisabled => StatusCode::FORBIDDEN,
             Self::InvalidUsername(_)
             | Self::InvalidPassword(_)
             | Self::InvalidDomain(_)
@@ -141,14 +141,38 @@ mod tests {
 
     #[test]
     fn test_error_status_codes() {
-        assert_eq!(DeltaChatError::DeltaChatDisabled.status(), StatusCode::NOT_FOUND);
-        assert_eq!(DeltaChatError::NotFound("not found").status(), StatusCode::NOT_FOUND);
-        assert_eq!(DeltaChatError::MethodNotAllowed.status(), StatusCode::METHOD_NOT_ALLOWED);
-        assert_eq!(DeltaChatError::BadRequest("bad".into()).status(), StatusCode::BAD_REQUEST);
-        assert_eq!(DeltaChatError::RegistrationClosed.status(), StatusCode::FORBIDDEN);
-        assert_eq!(DeltaChatError::AccountAlreadyExists.status(), StatusCode::CONFLICT);
-        assert_eq!(DeltaChatError::AltchaInvalid.status(), StatusCode::BAD_REQUEST);
-        assert_eq!(DeltaChatError::Internal("db fail".into()).status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(
+            DeltaChatError::DeltaChatDisabled.status(),
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(
+            DeltaChatError::NotFound("not found").status(),
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(
+            DeltaChatError::MethodNotAllowed.status(),
+            StatusCode::METHOD_NOT_ALLOWED
+        );
+        assert_eq!(
+            DeltaChatError::BadRequest("bad".into()).status(),
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            DeltaChatError::RegistrationClosed.status(),
+            StatusCode::FORBIDDEN
+        );
+        assert_eq!(
+            DeltaChatError::AccountAlreadyExists.status(),
+            StatusCode::CONFLICT
+        );
+        assert_eq!(
+            DeltaChatError::AltchaInvalid.status(),
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            DeltaChatError::Internal("db fail".into()).status(),
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
 
         assert_eq!(DeltaChatError::DeltaChatDisabled.status_code(), 404);
         assert_eq!(DeltaChatError::RegistrationClosed.status_code(), 403);

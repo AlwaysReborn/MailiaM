@@ -9,7 +9,9 @@ use crate::config::DeltaChatSettings;
 use crate::error::DeltaChatError;
 use crate::models::AppsCatalogResponse;
 
-pub fn handle_get_apps(settings: &DeltaChatSettings) -> Result<AppsCatalogResponse, DeltaChatError> {
+pub fn handle_get_apps(
+    settings: &DeltaChatSettings,
+) -> Result<AppsCatalogResponse, DeltaChatError> {
     if !settings.enabled {
         return Err(DeltaChatError::DeltaChatDisabled);
     }

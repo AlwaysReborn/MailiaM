@@ -62,8 +62,8 @@ impl AltchaEngine {
     }
 
     pub fn compute_signature(&self, salt: &str, challenge: &str) -> Vec<u8> {
-        let mut mac = HmacSha256::new_from_slice(&self.secret_key)
-            .expect("HMAC can accept keys of any size");
+        let mut mac =
+            HmacSha256::new_from_slice(&self.secret_key).expect("HMAC can accept keys of any size");
         mac.update(salt.as_bytes());
         mac.update(b":");
         mac.update(challenge.as_bytes());
@@ -131,7 +131,9 @@ impl AltchaEngine {
 
     pub fn verify_payload(&self, payload: &AltchaPayload) -> Result<(), DeltaChatError> {
         if self.secret_key.is_empty() {
-            return Err(DeltaChatError::Internal("Altcha HMAC secret unconfigured".to_string()));
+            return Err(DeltaChatError::Internal(
+                "Altcha HMAC secret unconfigured".to_string(),
+            ));
         }
         if payload.algorithm != "SHA-256" {
             return Err(DeltaChatError::AltchaInvalid);
@@ -157,8 +159,8 @@ impl AltchaEngine {
         }
 
         // 2. Constant-time Signature Verification
-        let sig_bytes = hex::decode(&payload.signature)
-            .map_err(|_| DeltaChatError::AltchaInvalid)?;
+        let sig_bytes =
+            hex::decode(&payload.signature).map_err(|_| DeltaChatError::AltchaInvalid)?;
         let mut mac = HmacSha256::new_from_slice(&self.secret_key)
             .map_err(|_| DeltaChatError::AltchaInvalid)?;
         mac.update(payload.salt.as_bytes());

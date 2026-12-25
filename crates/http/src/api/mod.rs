@@ -192,7 +192,7 @@ impl ManagementApi for Server {
                             ))
                     }
                     Some("tracing") | Some("metrics") => {
-Err(trc::ResourceEvent::NotFound.into_err())
+                        Err(trc::ResourceEvent::NotFound.into_err())
                     }
                     _ => Err(trc::ResourceEvent::NotFound.into_err()),
                 }
@@ -237,7 +237,7 @@ Err(trc::ResourceEvent::NotFound.into_err())
                             ))))
                     }
                     ("tracing" | "metrics", _, &Method::GET) => {
-Err(trc::ResourceEvent::NotFound.into_err())
+                        Err(trc::ResourceEvent::NotFound.into_err())
                     }
                     _ => Err(trc::ResourceEvent::NotFound.into_err()),
                 }
@@ -257,9 +257,7 @@ Err(trc::ResourceEvent::NotFound.into_err())
             let grant = if path.starts_with("/api/live/delivery") {
                 Some((GrantType::LiveDelivery, Permission::LiveDeliveryTest))
             } else {
-                {
-                    None
-                }
+                { None }
             };
 
             if let Some((grant_type, permission)) = grant {

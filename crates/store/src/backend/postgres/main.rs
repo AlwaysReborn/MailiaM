@@ -85,7 +85,6 @@ impl PostgresStore {
             ts_configs,
         }));
 
-
         Ok(primary)
     }
 

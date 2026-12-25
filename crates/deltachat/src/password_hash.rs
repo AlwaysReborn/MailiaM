@@ -60,10 +60,7 @@ mod tests {
             PasswordHashAlgorithm::Argon2id,
             "plaintext"
         ));
-        assert!(!password_hash_matches(
-            PasswordHashAlgorithm::Argon2id,
-            ""
-        ));
+        assert!(!password_hash_matches(PasswordHashAlgorithm::Argon2id, ""));
         assert!(!password_hash_matches(
             PasswordHashAlgorithm::Argon2id,
             "$argon2i$v=19$m=16,t=2,p=1$xx$yy"

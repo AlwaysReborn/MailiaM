@@ -21,7 +21,6 @@ use crate::{
 use common::{Server, config::mailstore::spamfilter::SpamFilterAction};
 use std::{fmt::Write, future::Future, vec};
 
-
 pub trait SpamFilterAnalyzeScore: Sync + Send {
     fn spam_filter_finalize(
         &self,
@@ -228,7 +227,6 @@ impl SpamFilterAnalyzeScore for Server {
 
         // HTML content analysis
         self.spam_filter_analyze_html(ctx).await;
-
 
         // Spam trap
         self.spam_filter_analyze_spam_trap(ctx).await;

@@ -48,7 +48,6 @@ struct Queue {
     heap: BinaryHeap<Action>,
 }
 
-
 pub fn spawn_task_scheduler(inner: Arc<Inner>) {
     tokio::spawn(async move {
         trc::event!(TaskManager(TaskManagerEvent::SchedulerStarted));
@@ -113,9 +112,7 @@ pub fn spawn_task_scheduler(inner: Arc<Inner>) {
 
             // Calculate expensive metrics
             queue.schedule(Instant::now(), Event::CalculateMetrics);
-
         }
-
 
         let mut next_metric_update = Instant::now();
 
@@ -241,7 +238,6 @@ pub fn spawn_task_scheduler(inner: Arc<Inner>) {
                         tokio::spawn(async move {
                             let elapsed = Instant::now();
                             if server.core.network.roles.metrics_calculate {
-
                                 if update_other_metrics {
                                     match server.total_accounts().await {
                                         Ok(total) => {
@@ -326,7 +322,6 @@ pub fn spawn_task_scheduler(inner: Arc<Inner>) {
                             }
                         }
                     }
-
                 }
             }
 

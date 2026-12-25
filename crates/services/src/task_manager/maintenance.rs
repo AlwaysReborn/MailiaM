@@ -228,7 +228,6 @@ async fn store_maintenance(
                 .await
                 .caused_by(trc::location!())?;
 
-
             trc::event!(
                 Store(StoreEvent::DataStorePurged),
                 Elapsed = started.elapsed()
@@ -329,8 +328,7 @@ async fn store_maintenance(
                     .await?;
             }
         }
-        TaskStoreMaintenanceType::ResetTenantQuotas => {
-        }
+        TaskStoreMaintenanceType::ResetTenantQuotas => {}
     }
 
     Ok(TaskResult::Success(vec![]))
@@ -431,7 +429,6 @@ async fn recalculate_quota(server: &Server, account_id: u32) -> trc::Result<()> 
         .caused_by(trc::location!())
         .map(|_| ())
 }
-
 
 async fn recalculate_tenant_quota(_server: &Server, _tenant_id: u32) -> trc::Result<()> {
     Ok(())
