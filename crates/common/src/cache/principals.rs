@@ -28,8 +28,8 @@ use registry::{
         enums::{DkimRotationStage, Locale, StorageQuota, TenantStorageQuota},
         prelude::{ObjectType, Property},
         structs::{
-            Account, DkimSignature, Domain, EncryptionAtRest, MailingList,
-            Permissions, PublicKey, Role, SubAddressing, Tenant,
+            Account, DkimSignature, Domain, EncryptionAtRest, MailingList, Permissions, PublicKey,
+            Role, SubAddressing, Tenant,
         },
     },
     types::id::ObjectId,
@@ -158,7 +158,6 @@ impl Server {
                 if domain.allow_relaying {
                     flags |= DOMAIN_FLAG_RELAY;
                 }
-
 
                 let sub_addressing_custom = match domain.sub_addressing {
                     SubAddressing::Enabled => {

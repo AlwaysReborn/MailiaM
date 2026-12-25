@@ -64,7 +64,6 @@ impl Server {
                 .caused_by(trc::location!())?
         }
 
-
         Ok(permissions)
     }
 

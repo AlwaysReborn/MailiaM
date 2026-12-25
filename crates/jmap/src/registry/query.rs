@@ -7,12 +7,10 @@
 
 use crate::{
     api::query::QueryResponseBuilder,
-    registry::{
-        mapping::{
-            RegistryQueryResponse, account::credential_query, cluster::cluster_node_query,
-            log::log_query, queued_message::queued_message_query, report::report_query,
-            spam_sample::spam_sample_query, task::task_query,
-        },
+    registry::mapping::{
+        RegistryQueryResponse, account::credential_query, cluster::cluster_node_query,
+        log::log_query, queued_message::queued_message_query, report::report_query,
+        spam_sample::spam_sample_query, task::task_query,
     },
 };
 use common::{Server, auth::AccessToken};

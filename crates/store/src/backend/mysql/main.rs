@@ -69,7 +69,6 @@ impl MysqlStore {
             conn_pool: Pool::new(opts),
         }));
 
-
         Ok(primary)
     }
 

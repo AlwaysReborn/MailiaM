@@ -5,27 +5,25 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-use crate::registry::{
-    mapping::{
-        ObjectResponse, RegistrySetResponse,
-        account::account_set,
-        action::action_set,
-        bootstrap::bootstrap_set,
-        dkim::validate_dkim_signature,
-        domain::{validate_dns_server, validate_domain},
-        map_bootstrap_error,
-        principal::{
-            AccountUpdate, schedule_account_destruction, validate_account, validate_role,
-            validate_tenant_quota,
-        },
-        public_key::validate_public_key,
-        queued_message::queued_message_set,
-        report::report_set,
-        sieve::validate_sieve_script,
-        spam_sample::spam_sample_set,
-        task::task_set,
-        tls::{validate_acme_provider, validate_certificate},
+use crate::registry::mapping::{
+    ObjectResponse, RegistrySetResponse,
+    account::account_set,
+    action::action_set,
+    bootstrap::bootstrap_set,
+    dkim::validate_dkim_signature,
+    domain::{validate_dns_server, validate_domain},
+    map_bootstrap_error,
+    principal::{
+        AccountUpdate, schedule_account_destruction, validate_account, validate_role,
+        validate_tenant_quota,
     },
+    public_key::validate_public_key,
+    queued_message::queued_message_set,
+    report::report_set,
+    sieve::validate_sieve_script,
+    spam_sample::spam_sample_set,
+    task::task_set,
+    tls::{validate_acme_provider, validate_certificate},
 };
 use common::{
     Server, auth::AccessToken, cache::invalidate::CacheInvalidationBuilder,

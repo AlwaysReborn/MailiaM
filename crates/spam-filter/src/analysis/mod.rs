@@ -36,7 +36,6 @@ pub mod score;
 pub mod subject;
 pub mod url;
 
-
 impl SpamFilterInput<'_> {
     pub fn header_as_address(&self, header: &Header<'_>) -> Option<Cow<'_, str>> {
         self.message

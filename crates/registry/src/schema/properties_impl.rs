@@ -5342,7 +5342,9 @@ impl ObjectInner {
             }
             ObjectType::WebDav => WebDav::deserialize(deserializer).map(ObjectInner::WebDav),
             ObjectType::WebHook => WebHook::deserialize(deserializer).map(ObjectInner::WebHook),
-            ObjectType::DeltaChat => DeltaChat::deserialize(deserializer).map(ObjectInner::DeltaChat),
+            ObjectType::DeltaChat => {
+                DeltaChat::deserialize(deserializer).map(ObjectInner::DeltaChat)
+            }
         }
     }
 

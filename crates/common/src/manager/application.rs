@@ -140,11 +140,7 @@ impl WebApplications {
         let mut routes = AHashMap::with_capacity(previous.len());
 
         for app in self.applications.load().as_ref() {
-            if app
-                .prefixes
-                .iter()
-                .all(|p| p == "admin" || p == "account")
-            {
+            if app.prefixes.iter().all(|p| p == "admin" || p == "account") {
                 continue;
             }
             match app

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
  */
 
-use super::application::{rewrite_index, AppResource, Resource};
+use super::application::{AppResource, Resource, rewrite_index};
 
 include!(concat!(env!("OUT_DIR"), "/webui_embed.rs"));
 

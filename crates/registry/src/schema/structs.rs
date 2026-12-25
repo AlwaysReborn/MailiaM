@@ -6384,7 +6384,10 @@ pub struct DeltaChat {
     pub certificate_checks: String,
     #[serde(rename = "instantPrefixEnabled")]
     pub instant_prefix_enabled: bool,
-    #[serde(rename = "instantPrefix", deserialize_with = "deserialize_null_default")]
+    #[serde(
+        rename = "instantPrefix",
+        deserialize_with = "deserialize_null_default"
+    )]
     pub instant_prefix: String,
     #[serde(rename = "customPrefixEnabled")]
     pub custom_prefix_enabled: bool,
@@ -6392,13 +6395,22 @@ pub struct DeltaChat {
     pub custom_prefix: String,
     #[serde(rename = "usernameBlacklist")]
     pub username_blacklist: Map<String>,
-    #[serde(rename = "platformNameEn", deserialize_with = "deserialize_null_default")]
+    #[serde(
+        rename = "platformNameEn",
+        deserialize_with = "deserialize_null_default"
+    )]
     pub platform_name_en: String,
-    #[serde(rename = "platformNameFa", deserialize_with = "deserialize_null_default")]
+    #[serde(
+        rename = "platformNameFa",
+        deserialize_with = "deserialize_null_default"
+    )]
     pub platform_name_fa: String,
     #[serde(rename = "platformIcon", deserialize_with = "deserialize_null_default")]
     pub platform_icon: String,
-    #[serde(rename = "platformImageUrl", deserialize_with = "deserialize_null_default")]
+    #[serde(
+        rename = "platformImageUrl",
+        deserialize_with = "deserialize_null_default"
+    )]
     pub platform_image_url: String,
     #[serde(rename = "adminContacts")]
     pub admin_contacts: List<DeltaChatLink>,

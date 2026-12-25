@@ -87,7 +87,6 @@ pub struct WebhookTracer {
     pub client: reqwest::Client,
 }
 
-
 #[derive(Debug)]
 pub enum RotationStrategy {
     Daily,
@@ -409,7 +408,6 @@ impl Tracers {
                     bp.build_warning(id, "No events enabled for tracer");
                 }
             }
-
 
             // Parse webhooks
             for hook in bp.list_infallible::<WebHook>().await {

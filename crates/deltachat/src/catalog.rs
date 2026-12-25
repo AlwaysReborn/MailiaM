@@ -38,18 +38,12 @@ impl CatalogStore {
     pub fn get_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
         static DUMMY_XDC: &[u8] = b"PK\x05\x06\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
         match path {
-            "chess.xdc" | "packages/chess.xdc" => {
-                Some((DUMMY_XDC, "application/octet-stream"))
-            }
+            "chess.xdc" | "packages/chess.xdc" => Some((DUMMY_XDC, "application/octet-stream")),
             "calendar.xdc" | "packages/calendar.xdc" => {
                 Some((DUMMY_XDC, "application/octet-stream"))
             }
-            "chess.png" | "icons/chess.png" => {
-                Some((b"\x89PNG\r\n\x1a\n", "image/png"))
-            }
-            "calendar.png" | "icons/calendar.png" => {
-                Some((b"\x89PNG\r\n\x1a\n", "image/png"))
-            }
+            "chess.png" | "icons/chess.png" => Some((b"\x89PNG\r\n\x1a\n", "image/png")),
+            "calendar.png" | "icons/calendar.png" => Some((b"\x89PNG\r\n\x1a\n", "image/png")),
             _ => None,
         }
     }

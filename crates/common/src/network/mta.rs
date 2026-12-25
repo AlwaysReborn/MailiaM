@@ -74,7 +74,6 @@ impl Server {
             }
         }
 
-
         // Obtain external directory, if configured
         let directory = self
             .get_directory_for_cached_domain(&domain)

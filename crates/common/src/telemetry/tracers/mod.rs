@@ -10,7 +10,6 @@ pub mod log;
 pub mod otel;
 pub mod stdout;
 
-
 use registry::{
     schema::structs::{
         Trace, TraceEvent, TraceKeyValue, TraceValue, TraceValueBoolean, TraceValueDuration,

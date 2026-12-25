@@ -70,7 +70,6 @@ pub struct DomainCache {
 pub const DOMAIN_FLAG_RELAY: u8 = 1;
 pub const DOMAIN_FLAG_SUB_ADDRESSING: u8 = 1 << 1;
 
-
 #[derive(Debug, Clone, Default)]
 pub struct AccountCache {
     pub name: Box<str>,
@@ -328,5 +327,4 @@ impl DomainCache {
     pub fn name(&self) -> &str {
         self.names.first().map(|s| s.as_ref()).unwrap_or_default()
     }
-
 }

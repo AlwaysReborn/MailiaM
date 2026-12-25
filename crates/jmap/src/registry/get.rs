@@ -5,12 +5,10 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-use crate::registry::{
-    mapping::{
-        RegistryGetResponse, account::account_get, bootstrap::bootstrap_get,
-        cluster::cluster_node_get, log::log_get, queued_message::queued_message_get,
-        report::report_get, spam_sample::spam_sample_get, task::task_get,
-    },
+use crate::registry::mapping::{
+    RegistryGetResponse, account::account_get, bootstrap::bootstrap_get, cluster::cluster_node_get,
+    log::log_get, queued_message::queued_message_get, report::report_get,
+    spam_sample::spam_sample_get, task::task_get,
 };
 use common::{Server, auth::AccessToken, network::dkim::generate_dkim_public_key};
 use jmap_proto::{

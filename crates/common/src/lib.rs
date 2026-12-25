@@ -73,7 +73,6 @@ pub mod sharing;
 pub mod storage;
 pub mod telemetry;
 
-
 pub use psl;
 
 pub static VERSION_PRIVATE: &str = env!("MAILIAM_VERSION");
@@ -376,7 +375,6 @@ pub struct Core {
     pub spam: SpamFilterConfig,
     pub groupware: GroupwareConfig,
     pub metrics: Metrics,
-
 }
 
 pub trait BuildServer {

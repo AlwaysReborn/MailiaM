@@ -566,7 +566,6 @@ pub(crate) async fn queued_message_query(
     }
 }
 
-
 async fn tenant_domains(_server: &Server, _tenant_id: u32) -> trc::Result<AHashSet<String>> {
     Ok(AHashSet::new())
 }

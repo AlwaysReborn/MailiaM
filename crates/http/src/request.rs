@@ -455,7 +455,8 @@ impl ParseHttp for Server {
                     return Err(trc::ResourceEvent::NotFound.into_err());
                 }
 
-                if let Some((bytes, content_type)) = deltachat::dispatch_xdc_asset(req.uri().path()) {
+                if let Some((bytes, content_type)) = deltachat::dispatch_xdc_asset(req.uri().path())
+                {
                     return Ok(HttpResponse::new(StatusCode::OK)
                         .with_content_type(content_type)
                         .with_immutable_cache()
@@ -504,7 +505,6 @@ impl ParseHttp for Server {
                     && req.method() == Method::GET
                     && path.next().unwrap_or_default() == "rsvp"
                 {
-
                     return Ok(HttpResponse::new(StatusCode::OK)
                         .with_content_type("text/html; charset=utf-8")
                         .with_header(CONTENT_ENCODING, "gzip")
@@ -656,7 +656,8 @@ impl ParseHttp for Server {
                             response.with_no_cache()
                         });
                     }
-                    if let Some(resource) = self.inner.data.applications.serve(external, rest).await?
+                    if let Some(resource) =
+                        self.inner.data.applications.serve(external, rest).await?
                     {
                         let response = resource.resource.into_http_response();
                         return Ok(if !resource.no_cache {
@@ -711,9 +712,7 @@ impl ParseHttp for Server {
                     }
                 }
 
-                if is_leaf
-                    && let Some(url) = &self.core.network.http.redirect_root
-                {
+                if is_leaf && let Some(url) = &self.core.network.http.redirect_root {
                     return Ok(HttpResponse::redirect(url.clone()));
                 }
             }
