@@ -203,7 +203,9 @@ impl Default for DefaultPermissions {
         };
 
         for permission_id in 0..Permission::COUNT {
-            let permission = Permission::from_id(permission_id as u16).unwrap();
+            let Some(permission) = Permission::from_id(permission_id as u16) else {
+                continue;
+            };
             match permission {
                 Permission::Authenticate
                 | Permission::AuthenticateWithAlias
@@ -315,5 +317,15 @@ impl BuildPermissions for Permissions {
             permission.set(*p as usize);
         }
         permission
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_permissions_skip_removed_permission_ids() {
+        let _ = DefaultPermissions::default();
     }
 }
