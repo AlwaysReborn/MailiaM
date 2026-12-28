@@ -43,12 +43,6 @@ What MailiaM changes from upstream Stalwart:
 
 ---
 
-We are deeply grateful to **Stalwart Labs LLC** for creating and maintaining
-Stalwart. MailiaM is a downstream fork of their excellent work; all upstream
-copyright attribution is preserved in the source.
-
----
-
 ## Quick Start
 
 Supported platforms: Linux (`x86_64`, `aarch64`, `armv7`), FreeBSD (`amd64`), Windows (`mailiam.exe` via Releases). No macOS (Darwin) build and no package manager.
@@ -62,10 +56,12 @@ What this gives you:
 ### Install with the script (recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AlwaysReborn/MailiaM/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AlwaysReborn/MailiaM/main/install.sh | sh
 ```
 
-Read the script first, or pin a release with `--version <tag>` if you want a fixed build.
+No curl? Swap `curl -fsSL` for `wget -qO-` on Linux, or `fetch -qo -` on FreeBSD.
+
+To review first, save the script locally and run it directly. To pin a release binary, pass `sh -s -- --version vX.Y.Z` (see sh install.sh --help for flags).
 
 ### Run the container
 
@@ -79,7 +75,7 @@ docker run -d --name mailiam \
   ghcr.io/alwaysreborn/mailiam:latest
 ```
 
-Host ports 25, 80, and 443 must be free. Image tags: `latest`, `nightly`, and version tags such as `0.16.25-m.1.5.2` (the leading `v` is stripped from the git tag).
+Host ports 25, 80, and 443 must be free. Image tags: `latest`, `nightly`, and version tags (the leading `v` is stripped from the git tag).
 
 ### First Run & Verify
 
@@ -89,16 +85,16 @@ Host ports 25, 80, and 443 must be free. Image tags: `latest`, `nightly`, and ve
 2. Restart to load the full listener set: `systemctl restart mailiam.service` (systemd), `service mailiam restart` (FreeBSD/SysV), `rc-service mailiam restart` (OpenRC), or `docker restart mailiam`.
 3. Verify with `systemctl status mailiam` (systemd), `service mailiam status` (FreeBSD/SysV), `rc-service mailiam status` (OpenRC), or `docker ps --filter name=mailiam`, then open `http://<host>/admin` again. For container logs, run `docker logs mailiam`.
 
-DNS records, TLS, and firewall rules are not documented in this repo. Upstream Stalwart docs: https://stalw.art/docs/install/get-started.
+DNS records, TLS, and firewall rules are not documented in this repo. Upstream Stalwart docs: <https://stalw.art/docs/install/get-started>.
 
 ## Installation
 
-| Method | Targets | Best for |
-|---|---|---|
-| Install script | Linux `x86_64`/`aarch64`/`armv7`, FreeBSD `amd64` | Recommended for servers; service, env, and paths set up |
-| Container image | `linux/amd64`, `linux/arm64` | Docker hosts; no host toolchain |
-| Release binaries | Linux `x86_64`/`aarch64`/`armv7`, FreeBSD `amd64`, Windows `x86_64` | Manual installs and air-gapped hosts |
-| Build from source | Rust toolchain, container-only flow | Development and custom builds |
+| Method            | Targets                                                             | Best for                                                |
+| ----------------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
+| Install script    | Linux `x86_64`/`aarch64`/`armv7`, FreeBSD `amd64`                   | Recommended for servers; service, env, and paths set up |
+| Container image   | `linux/amd64`, `linux/arm64`                                        | Docker hosts; no host toolchain                         |
+| Release binaries  | Linux `x86_64`/`aarch64`/`armv7`, FreeBSD `amd64`, Windows `x86_64` | Manual installs and air-gapped hosts                    |
+| Build from source | Rust toolchain, container-only flow                                 | Development and custom builds                           |
 
 <details>
 <summary>Install script flags and maintenance</summary>
@@ -126,7 +122,7 @@ Run `install.sh --help` for the full list and defaults.
 
 </details>
 
-Release binaries: `mailiam-x86_64-linux.tar.gz`, `mailiam-aarch64-linux.tar.gz`, `mailiam-armv7-linux.tar.gz`, `mailiam-x86_64-freebsd.tar.gz`, and `mailiam-x86_64-windows.zip` (contains `mailiam.exe`). Download from https://github.com/AlwaysReborn/MailiaM/releases.
+Release binaries: `mailiam-x86_64-linux.tar.gz`, `mailiam-aarch64-linux.tar.gz`, `mailiam-armv7-linux.tar.gz`, `mailiam-x86_64-freebsd.tar.gz`, and `mailiam-x86_64-windows.zip` (contains `mailiam.exe`). Download from <https://github.com/AlwaysReborn/MailiaM/releases>.
 
 ## Mirror
 
