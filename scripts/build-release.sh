@@ -157,6 +157,10 @@ if [[ "$VENDOR_DEPS" -eq 1 ]]; then
 [source.crates-io]
 replace-with = "vendored-sources"
 
+[source."git+https://github.com/stalwartlabs/opentelemetry-rust"]
+git = "https://github.com/stalwartlabs/opentelemetry-rust"
+replace-with = "vendored-sources"
+
 [source.vendored-sources]
 directory = "vendor"
 CARGO_CFG
