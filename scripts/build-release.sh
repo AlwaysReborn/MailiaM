@@ -58,13 +58,26 @@ Usage: $(basename "$0") [OPTIONS]
 Default mode is strictly OFFLINE native build for blackout compatibility.
 No network requests will be made unless --online is explicitly specified.
 
+Modes: --native (default) or --docker. --online/--offline are independent of mode.
+--online only enables network lookups for assets; crates stay vendored when
+.cargo/config.toml points at ./vendor. It does NOT enable Docker.
+--image packages an existing binary; it never builds the binary itself.
+
+Container rule (CLAUDE.md): never run host cargo/rustc. In the mailiam-dev
+container, native-mode builds must unset CARGO_TARGET_DIR (compose sets it to
+/cargo-target, but the script copies target/release/mailiam). Docker mode
+runs cargo inside Dockerfile.build on the host; no docker CLI exists in the container.
+
 Options:
   --native              Build natively for current host architecture using cargo (default).
   --offline             Strictly offline: do not touch network (default: active).
   --online              Allow network access to query latest upstream assets/crates.
-  --docker              Build cross-compiled Linux binaries via Docker BuildKit.
-  --target <TRIPLE>     Build only specific target (e.g. x86_64-unknown-linux-musl or host).
+  --docker              Build cross-compiled Linux binaries via Docker BuildKit (host only).
+  --target <TRIPLE>     Docker mode: x86_64-unknown-linux-musl, aarch64-unknown-linux-musl,
+                        armv7-unknown-linux-musleabihf, or short name x86_64-linux,
+                        aarch64-linux, armv7-linux. Ignored in native mode.
   --image [TAG]         Build local Docker runtime image using Dockerfile.image (e.g. mailiam:latest).
+                        Requires a musl binary from --docker; native glibc cannot run in scratch.
   --vendor              Vendor all Cargo dependencies into ./vendor for air-gapped systems.
   -h, --help            Show this help message.
 
@@ -72,8 +85,14 @@ Examples:
   # Blackout build (zero network, native cargo, instant):
   bash scripts/build-release.sh
 
-  # Package resulting binary into Docker image:
-  bash scripts/build-release.sh --image mailiam:latest
+  # Build musl binary AND package into Docker image (host, CI-style):
+  bash scripts/build-release.sh --docker --online --image mailiam:latest
+
+  # Same, one target only:
+  bash scripts/build-release.sh --docker --online --target x86_64-unknown-linux-musl --image mailiam:latest
+
+  # Native build inside mailiam-dev (no --image: no docker CLI in container):
+  docker compose exec -T mailiam-dev env -u CARGO_TARGET_DIR bash scripts/build-release.sh --online
 
   # Prepare air-gapped source tree with all vendor crates:
   bash scripts/build-release.sh --online --vendor
