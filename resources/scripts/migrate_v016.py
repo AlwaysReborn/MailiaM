@@ -491,7 +491,6 @@ def detect_legacy_paths(settings: dict[str, str], prefix: str = "/opt/stalwart")
 _CONSUMED_PREFIXES: tuple[str, ...] = (
     "acme.",
     "certificate.",
-    "enterprise.",
     "lookup.default.",
     "server.hostname",
     "signature.",
@@ -781,14 +780,11 @@ class Converter:
         search_store = self._build_search_store()
         metrics_store = self._build_metrics_store()
         tracing_store = self._build_tracing_store()
-        enterprise = self._build_enterprise()
         system_settings = self._build_system_settings()
 
         out: dict[str, Any] = {}
         if system_settings is not None:
             out["SystemSettings"] = system_settings
-        if enterprise is not None:
-            out["Enterprise"] = enterprise
         if data_store is not None:
             out["DataStore"] = data_store
         if blob_store is not None:
@@ -1732,20 +1728,6 @@ class Converter:
             body["pollInterval"] = pi
         return body
 
-    def _build_enterprise(self) -> dict[str, Any] | None:
-        lk = self.settings.get("enterprise.license-key", "").strip()
-        ak = self.settings.get("enterprise.api-key", "").strip()
-        lu = self.settings.get("enterprise.logo-url", "").strip()
-        if not (lk or ak or lu):
-            return None
-        body: dict[str, Any] = {
-            "licenseKey": secret_key_optional(lk),
-            "apiKey": secret_key_optional(ak),
-        }
-        if lu:
-            body["logoUrl"] = lu
-        return body
-
     def _build_system_settings(self) -> dict[str, Any] | None:
         if self.default_domain_cid is None:
             return None
@@ -1975,7 +1957,6 @@ class Converter:
 
 SINGLETON_ORDER = [
     "SystemSettings",
-    "Enterprise",
     "BlobStore",
     "InMemoryStore",
     "SearchStore",
