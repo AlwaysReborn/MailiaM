@@ -19935,6 +19935,7 @@ impl Pickle for Domain {
         self.catch_all_address.pickle(out);
         self.sub_addressing.pickle(out);
         self.allow_relaying.pickle(out);
+        self.report_address_uri.pickle(out);
     }
 
     fn unpickle(stream: &mut crate::pickle::PickledStream<'_>) -> Option<Self> {
@@ -48754,5 +48755,38 @@ mod deltachat_pickle_tests {
         let mut errors = Vec::new();
         assert!(dc.validate(&mut errors));
         assert!(errors.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod domain_pickle_tests {
+    use super::*;
+    use crate::pickle::{Pickle, PickledStream};
+
+    fn domain() -> Domain {
+        Domain {
+            name: "example.org".into(),
+            report_address_uri: Some("mailto:postmaster@example.org".into()),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn roundtrip() {
+        let orig = domain();
+        let mut bytes = vec![1u8];
+        orig.pickle(&mut bytes);
+        let mut stream = PickledStream::new(&bytes).unwrap();
+        assert_eq!(orig, Domain::unpickle(&mut stream).unwrap());
+    }
+
+    #[test]
+    fn unpickle_v1_ignores_trailing_scim_bool() {
+        let orig = domain();
+        let mut bytes = vec![1u8];
+        orig.pickle(&mut bytes);
+        bytes.push(1u8);
+        let mut stream = PickledStream::new(&bytes).unwrap();
+        assert_eq!(orig, Domain::unpickle(&mut stream).unwrap());
     }
 }
